@@ -1,0 +1,19 @@
+<!-- <input
+ type="text"
+ placeholder="Enter Name"
+ [(ngModel)]="user.name"
+ (ngModelChange)="sendData()"
+ name="name">
+
+<input
+ type="number"
+ placeholder="Enter Age"
+ [(ngModel)]="user.age"
+ (ngModelChange)="sendData()"
+ name="age"> -->
+
+<div [formGroup]="userForm">
+    <input type="text" placeholder="Enter Name"  formControlName="name" name="name">
+
+    <input type="number" placeholder="Enter Age"  formControlName="age" name="age">
+</div>

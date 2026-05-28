@@ -1,0 +1,28 @@
+<div class="hotel-card">
+    <img class="hotel-image" src="https://images.unsplash.com/photo-1566073771259-6a8506099945" alt="hotel">
+    @for (item of hotelBookings; track $index) {
+    <div class="hotel-content">
+        <div class="top-section">
+            <div class="hotel-name"> {{item.hotel.name}}</div>
+            <div class="rating"> {{item.hotel.rating}}</div>
+        </div>
+        <div class="info"> 📍 {{item.hotel.address}} </div>
+        <div class="info"> 📞 {{item.hotel.contact}} </div>
+        @for (val of item.rtselected; track $index) {
+        <div class="room-box">
+            <div class="room-title"> {{val.roomType}} </div>
+            <div class="room-details"> <span>{{val.adults}}</span> <span>2</span> </div>
+            <div class="room-details"> <span>{{val.roomId}}</span> <span>1</span> </div>
+            <div class="room-details"> <span>{{val.price}}</span> <span></span> </div>
+            <div class="price">{{val.price}} </div>
+            <div class="available"> ✔ {{val.available}} </div>
+        </div>
+        }
+        <button class="book-btn">
+            Book Now
+        </button>
+
+    </div>
+    }
+
+</div>

@@ -1,0 +1,27 @@
+<!-- <form (ngSubmit)="submitForm()">
+
+    <app-user (userDataEvent)="getUserData($event)">
+    </app-user>
+
+    <app-adress (addressDataEvent)="getAddressData($event)">
+    </app-adress>
+
+    <button type="submit">
+        Submit
+    </button>
+
+</form> -->
+
+<form [formGroup]="registration" (ngSubmit)="submitForm()">
+
+    <app-user [userForm]="registration.get('user')">
+    </app-user>
+
+    <app-adress [addressForm]="registration.get('address')">
+    </app-adress>
+
+    <button type="submit">
+        Submit
+    </button>
+
+</form>

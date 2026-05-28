@@ -1,0 +1,21 @@
+<!-- <input
+ type="text"
+ placeholder="Enter City"
+ [(ngModel)]="address.city"
+ (ngModelChange)="sendAddress()"
+ name="city">
+
+<input
+ type="text"
+ placeholder="Enter State"
+ [(ngModel)]="address.state"
+ (ngModelChange)="sendAddress()"
+ name="state"> -->
+
+<div [formGroup]="addressForm">
+
+    <input type="text" placeholder="Enter City" formControlName="city">
+
+    <input type="text" placeholder="Enter State" formControlName="state">
+
+</div>
