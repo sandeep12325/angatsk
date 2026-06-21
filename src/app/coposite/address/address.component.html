@@ -1,0 +1,27 @@
+<div [formGroup]="addressForm">
+    <div class="col-md-6">
+        <label class="form-label fw-bold">City</label>
+        <input type="text" formControlName="city" class="form-control" placeholder="Enter City" />
+        @if (
+        addressForm.get('city')?.hasError('required') &&
+        addressForm.get('city')?.touched
+        ) {
+        <div class="text-danger">
+            City is required
+        </div>
+        }
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label fw-bold">state</label>
+        <input type="text" formControlName="state" class="form-control" placeholder="Enter Address" />
+         @if (
+        addressForm.get('state')?.hasError('required') &&
+        addressForm.get('state')?.touched
+        ) {
+        <div class="text-danger">
+            state is required
+        </div>
+        }
+    </div>
+</div>

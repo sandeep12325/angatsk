@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 export class DashboardComponent {
 
   features = [
+    { name: 'Login', route: '/login' },
     { name: 'Pagination', route: '/pagination' },
     { name: 'Sub-UnSub', route: '/sub' },
     { name: 'Signal', route: '/Signal' },
@@ -25,5 +26,6 @@ export class DashboardComponent {
     { name: 'project', route: '/project' },
     { name: 'reg', route: '/reg' },
     { name: 'hotel', route: '/hotel' },
+    { name: 'Nested-Form', route: '/nested-form' },
   ];
 }

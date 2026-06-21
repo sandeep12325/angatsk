@@ -1,2 +1,31 @@
-<app-dashboard></app-dashboard>
-<router-outlet></router-outlet>
+@if (isLoggedIn && !isFirstTimeLogin) {
+<div class="bg-dark py-3 px-4 shadow-sm mb-4 border-bottom border-secondary">
+    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2 text-white">
+            <h4 class="mb-0 fw-bold text-primary"><i class="bi bi-cpu"></i> AngTask Portal</h4>
+            <span class="badge bg-info text-dark ms-2 fw-semibold">Total Components: 25</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <label class="text-white-50 small fw-bold mb-0 me-2">Navigate Component:</label>
+                <select class="form-select form-select-sm bg-secondary text-white border-0 shadow-sm rounded px-3 py-2"
+                    (change)="onRouteSelect($event)" style="width: 250px; cursor: pointer;">
+                    <option value="" disabled selected>-- Select a Component / Route --</option>
+                    @for (route of routesList; track route.path) {
+                    <option [value]="route.path">{{ route.name }}</option>
+                    }
+                </select>
+            </div>
+
+            <button class="btn btn-outline-danger btn-sm fw-bold d-flex align-items-center gap-1" (click)="onLogout()">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+        </div>
+    </div>
+</div>
+}
+
+<div class="container-fluid px-4">
+    <router-outlet></router-outlet>
+</div>
