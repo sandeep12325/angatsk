@@ -1,0 +1,131 @@
+<div class="student-manager">
+    <div class="container-fluid py-4">
+        <div class="row">
+            
+            <!-- Left Side: Form -->
+            <div class="col-lg-5 col-md-6 mb-4">
+                <div class="form-wrap m-0">
+                    <div class="form-header">
+                        <h2>{{ editStudentId ? 'Edit Student Details' : 'Add New Student' }}</h2>
+                        <p>{{ editStudentId ? 'Modify student details below' : 'Fill in student details to add to database' }}</p>
+                    </div>
+
+                    <!-- Success & Error Alerts -->
+                    <div class="alert alert-success py-2 px-3 mb-3 border-0 rounded" *ngIf="successMessage">
+                        <span class="small">✔️ {{ successMessage }}</span>
+                    </div>
+                    <div class="alert alert-danger py-2 px-3 mb-3 border-0 rounded" *ngIf="errorMessage">
+                        <span class="small">⚠️ {{ errorMessage }}</span>
+                    </div>
+
+                    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+                        <!-- Name Control -->
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <div class="input-wrap">
+                                <span class="icon">👤</span>
+                                <input id="name" type="text" formControlName="name" placeholder="John Doe" autocomplete="off" />
+                            </div>
+                            <span class="error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
+                                Name is required
+                            </span>
+                        </div>
+
+                        <!-- Email Control -->
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <div class="input-wrap">
+                                <span class="icon">✉️</span>
+                                <input id="email" type="email" formControlName="email" placeholder="john@example.com" autocomplete="off" />
+                            </div>
+                            <span class="error" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
+                                <ng-container *ngIf="form.get('email')?.hasError('required')">Email is required</ng-container>
+                                <ng-container *ngIf="form.get('email')?.hasError('email')">Invalid email address</ng-container>
+                            </span>
+                        </div>
+
+                        <!-- Mobile Control -->
+                        <div class="form-group">
+                            <label for="mobile">Mobile Number</label>
+                            <div class="input-wrap">
+                                <span class="icon">📞</span>
+                                <input id="mobile" type="text" formControlName="mobile" placeholder="10-digit mobile number" autocomplete="off" />
+                            </div>
+                            <span class="error" *ngIf="form.get('mobile')?.invalid && form.get('mobile')?.touched">
+                                <ng-container *ngIf="form.get('mobile')?.hasError('required')">Mobile number is required</ng-container>
+                                <ng-container *ngIf="form.get('mobile')?.hasError('pattern')">Mobile must be a valid 10-digit number</ng-container>
+                            </span>
+                        </div>
+
+                        <div class="button-group d-flex gap-2">
+                            <button type="submit" class="submit-btn" [disabled]="form.invalid">
+                                {{ editStudentId ? 'Update Student' : 'Add Student' }}
+                            </button>
+                            
+                            <button type="button" class="btn btn-outline-secondary w-100 mt-2 py-2" *ngIf="editStudentId" (click)="cancelEdit()">
+                                Cancel Edit
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Side: Student List -->
+            <div class="col-lg-7 col-md-6">
+                <div class="list-wrap">
+                    <div class="list-header d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h3 class="mb-1">Student Directory</h3>
+                            <p class="text-muted small mb-0">Click on a name to edit, or use the delete button to remove</p>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">{{ students.length }} Students</span>
+                    </div>
+
+                    <div class="table-responsive bg-white border rounded shadow-sm">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Mobile</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let student of students" [class.table-primary]="editStudentId === student._id">
+                                    <td>
+                                        <button class="btn btn-link p-0 text-start text-decoration-none fw-bold student-name-btn" 
+                                                type="button"
+                                                (click)="editStudent(student)"
+                                                title="Click to edit student">
+                                            👤 {{ student.name }}
+                                        </button>
+                                    </td>
+                                    <td class="text-secondary small">{{ student.email }}</td>
+                                    <td class="text-secondary small">{{ student.mobile }}</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-outline-danger border-0" 
+                                                type="button"
+                                                (click)="deleteStudent(student._id)"
+                                                title="Delete student">
+                                            🗑️
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="students.length === 0">
+                                    <td colspan="4" class="text-center py-4 text-muted">
+                                        <div class="my-2 fs-5">📭 No students found</div>
+                                        <div class="small">Add a new student using the form on the left.</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

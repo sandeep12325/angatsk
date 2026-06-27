@@ -1,0 +1,103 @@
+<div class="auth-page d-flex align-items-center justify-content-center py-5">
+  <div class="container d-flex justify-content-center">
+    <div class="auth-card shadow-2xl p-4 p-md-5 rounded-4 animate fade-in">
+      
+      <!-- Logo and Heading -->
+      <div class="text-center mb-4">
+        <div class="auth-logo mx-auto mb-3">
+          <i class="bi bi-lightning-charge-fill"></i>
+        </div>
+        <h3 class="fw-extrabold text-white mb-1">
+          {{ isSignUpMode ? 'Create Account' : 'Welcome Back' }}
+        </h3>
+        <p class="text-white-50 small">
+          {{ isSignUpMode ? 'Join VoltMarket and unlock premium catalog rates' : 'Log in to continue shopping' }}
+        </p>
+      </div>
+
+      <!-- Messages -->
+      <div *ngIf="errorMessage" class="alert alert-danger-custom d-flex align-items-center gap-2 mb-3 rounded-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>{{ errorMessage }}</div>
+      </div>
+
+      <div *ngIf="successMessage" class="alert alert-success-custom d-flex align-items-center gap-2 mb-3 rounded-3" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <div>{{ successMessage }}</div>
+      </div>
+
+      <!-- Auth Form -->
+      <form [formGroup]="authForm" (ngSubmit)="onSubmit()">
+        <!-- Name Field (Only in Sign Up Mode) -->
+        <div class="mb-3" *ngIf="isSignUpMode">
+          <label class="form-label text-white-50 small fw-bold">Full Name</label>
+          <div class="input-group-custom">
+            <span class="input-icon"><i class="bi bi-person"></i></span>
+            <input type="text" formControlName="name" class="form-control" placeholder="Enter your name" required>
+          </div>
+          <div *ngIf="authForm.get('name')?.touched && authForm.get('name')?.invalid" class="text-danger-custom small mt-1">
+            Name must be at least 3 characters.
+          </div>
+        </div>
+
+        <!-- Email Field -->
+        <div class="mb-3">
+          <label class="form-label text-white-50 small fw-bold">Email Address</label>
+          <div class="input-group-custom">
+            <span class="input-icon"><i class="bi bi-envelope"></i></span>
+            <input type="email" formControlName="email" class="form-control" placeholder="yourname&#64;example.com" required>
+          </div>
+          <div *ngIf="authForm.get('email')?.touched && authForm.get('email')?.invalid" class="text-danger-custom small mt-1">
+            Please enter a valid email address.
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="mb-4">
+          <label class="form-label text-white-50 small fw-bold">Password</label>
+          <div class="input-group-custom">
+            <span class="input-icon"><i class="bi bi-lock"></i></span>
+            <input type="password" formControlName="password" class="form-control" placeholder="••••••••" required>
+          </div>
+          <div *ngIf="authForm.get('password')?.touched && authForm.get('password')?.invalid" class="text-danger-custom small mt-1">
+            Password must be at least 6 characters.
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary-gradient w-100 py-3 rounded-pill fw-bold mb-3 shadow-md" [disabled]="authForm.invalid">
+          {{ isSignUpMode ? 'Sign Up' : 'Sign In' }}
+        </button>
+      </form>
+
+      <!-- Toggle Sign In/Up -->
+      <div class="text-center mt-3">
+        <span class="text-white-50 small">{{ isSignUpMode ? 'Already have an account?' : 'New to VoltMarket?' }}</span>
+        <button class="btn btn-link-toggle btn-sm ms-2 fw-semibold" (click)="toggleMode()">
+          {{ isSignUpMode ? 'Sign In' : 'Sign Up Free' }}
+        </button>
+      </div>
+
+      <!-- Quick Demo Access (Only in Sign In Mode) -->
+      <div class="mt-4 pt-4 border-top border-secondary-subtle border-opacity-10 text-center" *ngIf="!isSignUpMode">
+        <h6 class="text-white-50 small fw-bold mb-3">Quick Demo Access</h6>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+          <button type="button" class="btn btn-demo-pill" (click)="loadDemoCredentials('sandeep@example.com')">
+            sandeep&#64;example.com
+          </button>
+          <button type="button" class="btn btn-demo-pill" (click)="loadDemoCredentials('john@example.com')">
+            john&#64;example.com
+          </button>
+        </div>
+      </div>
+
+      <!-- Back to Application Home -->
+      <div class="text-center mt-4 pt-2">
+        <a class="text-white-50 text-decoration-none small hover-link" routerLink="/dashboard">
+          <i class="bi bi-arrow-left me-1"></i> Back to Main Portal Dashboard
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>

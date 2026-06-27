@@ -1,0 +1,151 @@
+<div class="container px-4 py-4 animate fade-in" *ngIf="user">
+  
+  <div class="row g-4">
+    <!-- Left Column: Profile Card -->
+    <div class="col-lg-4">
+      <div class="card border rounded-4 p-4 text-center shadow-sm bg-white profile-card">
+        
+        <!-- Big avatar circle -->
+        <div class="user-avatar mx-auto mb-3">
+          {{ user.name.charAt(0).toUpperCase() }}
+        </div>
+        
+        <h4 class="fw-bold text-dark mb-1">{{ user.name }}</h4>
+        <p class="text-muted small mb-4">{{ user.email }}</p>
+
+        <hr class="opacity-10 my-3">
+
+        <div class="text-start mb-4">
+          <h6 class="fw-bold small text-muted text-uppercase tracking-wider mb-3">Customer Account Overview</h6>
+          <div class="d-grid gap-2 text-dark small">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-clock-history text-muted"></i>
+              <span>Total Orders Placed: <strong>{{ orders.length }}</strong></span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-shield-check text-success"></i>
+              <span>Status: <strong class="text-success">Verified Account</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-outline-danger rounded-pill w-100 py-2 fw-bold" (click)="onSignOut()">
+          <i class="bi bi-box-arrow-right me-1"></i> Sign Out
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Right Column: Order History -->
+    <div class="col-lg-8">
+      <h3 class="fw-bold text-dark mb-4 d-flex align-items-center gap-2">
+        <i class="bi bi-clock-history text-primary"></i> Order Tracking & History
+      </h3>
+
+      <div class="orders-list d-grid gap-4" *ngIf="orders.length > 0; else noOrders">
+        <!-- Order Card Loop -->
+        <div class="card border rounded-4 shadow-sm bg-white overflow-hidden" *ngFor="let order of orders">
+          
+          <!-- Order Header Bar -->
+          <div class="order-card-header p-4 bg-light border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <span class="text-muted small d-block">ORDER ID</span>
+              <span class="fw-bold text-dark font-mono">{{ order.id }}</span>
+            </div>
+            <div>
+              <span class="text-muted small d-block">DATE PLACED</span>
+              <span class="fw-bold text-dark">{{ order.date }}</span>
+            </div>
+            <div>
+              <span class="text-muted small d-block">TOTAL VALUE</span>
+              <span class="fw-extrabold text-primary">₹{{ order.total | number }}</span>
+            </div>
+            <div>
+              <!-- Status Badge -->
+              <span class="badge" 
+                    [class.bg-warning-subtle]="order.status === 'Processing'"
+                    [class.text-warning]="order.status === 'Processing'"
+                    [class.bg-info-subtle]="order.status === 'Shipped'"
+                    [class.text-info]="order.status === 'Shipped'"
+                    [class.bg-success-subtle]="order.status === 'Delivered'"
+                    [class.text-success]="order.status === 'Delivered'">
+                {{ order.status }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Order Body -->
+          <div class="p-4">
+            
+            <!-- Tracking timeline stepper -->
+            <div class="tracking-stepper mb-4 d-flex justify-content-between position-relative">
+              <div class="stepper-line position-absolute top-50 start-0 w-100"></div>
+              
+              <div class="stepper-step text-center position-relative z-10 done">
+                <div class="step-circle bg-primary text-white mx-auto"><i class="bi bi-check-lg"></i></div>
+                <span class="step-label d-none d-md-inline small mt-1 fw-bold text-dark">Placed</span>
+              </div>
+              
+              <div class="stepper-step text-center position-relative z-10" 
+                   [class.done]="order.status === 'Processing' || order.status === 'Shipped' || order.status === 'Delivered'">
+                <div class="step-circle mx-auto"><i class="bi bi-gear-fill"></i></div>
+                <span class="step-label d-none d-md-inline small mt-1 fw-bold text-dark">Processing</span>
+              </div>
+
+              <div class="stepper-step text-center position-relative z-10" 
+                   [class.done]="order.status === 'Shipped' || order.status === 'Delivered'">
+                <div class="step-circle mx-auto"><i class="bi bi-truck"></i></div>
+                <span class="step-label d-none d-md-inline small mt-1 fw-bold text-dark">Shipped</span>
+              </div>
+
+              <div class="stepper-step text-center position-relative z-10" 
+                   [class.done]="order.status === 'Delivered'">
+                <div class="step-circle mx-auto"><i class="bi bi-house-door-fill"></i></div>
+                <span class="step-label d-none d-md-inline small mt-1 fw-bold text-dark">Delivered</span>
+              </div>
+            </div>
+
+            <!-- List items inside this order -->
+            <h6 class="fw-bold text-muted small text-uppercase mb-3">Purchased Items</h6>
+            <div class="order-items-grid d-grid gap-2 mb-3">
+              <div class="order-item-row d-flex align-items-center justify-content-between p-2 border rounded bg-light" *ngFor="let item of order.items">
+                <div class="d-flex align-items-center gap-2">
+                  <img [src]="item.product.image" class="rounded border" width="40" height="40" alt="product icon">
+                  <div>
+                    <span class="fw-bold text-dark small d-block">{{ item.product.name }}</span>
+                    <span class="text-muted small">Qty: {{ item.quantity }}</span>
+                  </div>
+                </div>
+                <span class="fw-bold text-primary small">₹{{ item.product.price * item.quantity | number }}</span>
+              </div>
+            </div>
+
+            <!-- Delivery details -->
+            <div class="delivery-address-block bg-light p-3 rounded border small">
+              <i class="bi bi-geo-alt-fill text-muted me-1"></i>
+              <span class="text-muted">Shipped to: </span>
+              <strong class="text-dark">{{ order.address }}</strong>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- No Orders Fallback -->
+      <ng-template #noOrders>
+        <div class="text-center py-5 bg-white border rounded-4 shadow-sm">
+          <div class="empty-orders-icon mb-3 mx-auto">
+            <i class="bi bi-clipboard-x fs-1 text-muted"></i>
+          </div>
+          <h4 class="fw-bold text-dark">No orders found</h4>
+          <p class="text-muted max-w-sm mx-auto">You haven't placed any shopping orders yet. Browse our catalog and start adding items to cart!</p>
+          <a routerLink="/ecommerce/products" class="btn btn-primary-gradient px-4 rounded-pill mt-2">
+            Browse Catalog
+          </a>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+</div>

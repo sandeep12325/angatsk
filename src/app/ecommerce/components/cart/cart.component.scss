@@ -1,0 +1,71 @@
+// E-commerce Shopping Cart Styles
+
+.cart-img-container {
+  width: 80px;
+  height: 80px;
+  background-color: #f8fafc;
+  flex-shrink: 0;
+
+  .cart-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.quantity-controller {
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  
+  .btn-qty {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border: none;
+    transition: all 0.2s ease;
+    
+    &:hover:not(:disabled) {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+  }
+  
+  .qty-val {
+    min-width: 24px;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+}
+
+.delete-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.uppercase-input {
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.empty-cart-icon {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.max-w-sm {
+  max-width: 380px;
+}

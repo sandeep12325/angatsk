@@ -1,0 +1,176 @@
+<div class="container px-4 py-4" *ngIf="product; else notFound">
+  
+  <!-- Back navigation link -->
+  <div class="mb-4">
+    <a class="btn btn-outline-secondary btn-sm rounded-pill px-3" routerLink="/ecommerce/products">
+      <i class="bi bi-arrow-left me-1"></i> Back to Catalog
+    </a>
+  </div>
+
+  <div class="row g-5">
+    <!-- Left Column: Product Image -->
+    <div class="col-lg-6">
+      <div class="product-gallery rounded-4 overflow-hidden shadow-sm">
+        <img [src]="product.image" [alt]="product.name" class="img-fluid w-100 main-detail-img">
+      </div>
+    </div>
+
+    <!-- Right Column: Product Specs & Pricing -->
+    <div class="col-lg-6">
+      <div class="product-info-panel">
+        <span class="badge bg-secondary mb-2">{{ product.category }}</span>
+        <h1 class="fw-extrabold text-dark mb-2 display-6">{{ product.name }}</h1>
+
+        <!-- Overall Rating -->
+        <div class="d-flex align-items-center gap-2 mb-4">
+          <div class="stars-list text-warning fs-5">
+            <i *ngFor="let star of [1, 2, 3, 4, 5]" 
+               class="bi" 
+               [class.bi-star-fill]="product.rating >= star"
+               [class.bi-star-half]="product.rating < star && product.rating > star - 1"
+               [class.bi-star]="product.rating <= star - 1">
+            </i>
+          </div>
+          <span class="rating-val fw-bold text-dark fs-5">{{ product.rating }}</span>
+          <span class="text-muted small">({{ product.reviewsCount }} global ratings)</span>
+        </div>
+
+        <hr class="opacity-10 my-3">
+
+        <!-- Pricing Cards -->
+        <div class="price-showcase p-3 rounded-3 bg-light mb-4">
+          <span class="text-muted small fw-bold">Special Catalog Rate</span>
+          <h2 class="price-val fw-black text-primary mb-0">₹{{ product.price | number }}</h2>
+        </div>
+
+        <!-- Description -->
+        <h5 class="fw-bold mb-2">Product Description</h5>
+        <p class="text-muted leading-relaxed mb-4">
+          {{ product.description }}
+        </p>
+
+        <!-- Buy Quantity Controls -->
+        <div class="d-flex flex-wrap align-items-center gap-4 mb-4">
+          <div class="quantity-controller d-flex align-items-center gap-2 bg-white border rounded-pill p-1">
+            <button class="btn btn-qty rounded-circle" (click)="adjustQuantity(-1)" [disabled]="quantity <= 1">
+              <i class="bi bi-dash"></i>
+            </button>
+            <span class="qty-val px-2 fw-bold text-dark">{{ quantity }}</span>
+            <button class="btn btn-qty rounded-circle" (click)="adjustQuantity(1)" [disabled]="quantity >= 10">
+              <i class="bi bi-plus"></i>
+            </button>
+          </div>
+
+          <button class="btn btn-primary-gradient btn-lg rounded-pill px-5 py-3 fw-bold flex-grow-1" (click)="addToCart()">
+            <i class="bi bi-cart-plus-fill me-2"></i> Add to Cart
+          </button>
+        </div>
+
+        <!-- Features list -->
+        <div class="features-section mt-4">
+          <h5 class="fw-bold mb-3">Highlights & Features</h5>
+          <ul class="list-unstyled d-grid gap-2">
+            <li class="d-flex align-items-start gap-2 text-muted" *ngFor="let feat of product.features">
+              <i class="bi bi-check-circle-fill text-success mt-1"></i>
+              <span>{{ feat }}</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-5 opacity-10">
+
+  <!-- Reviews Section -->
+  <div class="reviews-section row g-4">
+    <!-- Left column: reviews list -->
+    <div class="col-lg-7">
+      <h3 class="fw-bold mb-4 d-flex align-items-center gap-2">
+        <i class="bi bi-chat-left-text-fill text-primary"></i> Customer Reviews ({{ product.reviews.length }})
+      </h3>
+
+      <div class="reviews-list d-grid gap-3">
+        <div class="review-card p-4 bg-white rounded-3 shadow-sm border" *ngFor="let rev of product.reviews">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <h6 class="fw-bold mb-1 text-dark">{{ rev.author }}</h6>
+              <div class="text-warning small">
+                <i *ngFor="let star of [1, 2, 3, 4, 5]" class="bi" [class.bi-star-fill]="rev.rating >= star" [class.bi-star]="rev.rating < star"></i>
+              </div>
+            </div>
+            <span class="text-muted small">{{ rev.date }}</span>
+          </div>
+          <p class="mb-0 text-muted small mt-2 italic-comment">
+            "{{ rev.comment }}"
+          </p>
+        </div>
+
+        <div *ngIf="product.reviews.length === 0" class="text-center py-4 bg-light rounded-3">
+          <p class="text-muted mb-0">No reviews yet for this product. Be the first to share your thoughts!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: review submission form -->
+    <div class="col-lg-5">
+      <div class="add-review-panel bg-light p-4 rounded-4 shadow-sm border">
+        <h4 class="fw-bold mb-3">Write a Customer Review</h4>
+        
+        <ng-container *ngIf="user; else loginToReview">
+          
+          <div *ngIf="reviewError" class="alert alert-danger mb-3">{{ reviewError }}</div>
+          <div *ngIf="reviewSuccess" class="alert alert-success mb-3">{{ reviewSuccess }}</div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted">Your Rating Score</label>
+            <div class="d-flex align-items-center gap-2">
+              <select [(ngModel)]="reviewRating" class="form-select bg-white rounded-3">
+                <option [value]="5">5 Stars - Outstanding</option>
+                <option [value]="4">4 Stars - Excellent</option>
+                <option [value]="3">3 Stars - Average</option>
+                <option [value]="2">2 Stars - Disappointing</option>
+                <option [value]="1">1 Star - Poor quality</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label small fw-bold text-muted">Review Content</label>
+            <textarea [(ngModel)]="reviewComment" rows="4" class="form-control bg-white rounded-3" placeholder="Tell other customers about the product performance, shipping speed, and build quality..."></textarea>
+          </div>
+
+          <button (click)="submitReview()" class="btn btn-primary-gradient w-100 py-3 rounded-pill fw-bold">
+            Submit Review
+          </button>
+
+        </ng-container>
+
+        <ng-template #loginToReview>
+          <div class="text-center py-3">
+            <div class="mb-3"><i class="bi bi-lock-fill fs-2 text-muted"></i></div>
+            <p class="text-muted small">You must be logged in to submit a rating and review for this product.</p>
+            <a routerLink="/ecommerce/login" class="btn btn-login-nav rounded-pill px-4 py-2 mt-2 font-bold">
+              Sign In Now
+            </a>
+          </div>
+        </ng-template>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Product Not Found fallback -->
+<ng-template #notFound>
+  <div class="container text-center py-5">
+    <div class="mb-3"><i class="bi bi-exclamation-octagon fs-1 text-danger"></i></div>
+    <h3 class="fw-bold">Product Not Found</h3>
+    <p class="text-muted">The product you are trying to view does not exist or has been removed.</p>
+    <a routerLink="/ecommerce/products" class="btn btn-primary-gradient rounded-pill px-4 py-2 mt-3">
+      Back to Catalog
+    </a>
+  </div>
+</ng-template>

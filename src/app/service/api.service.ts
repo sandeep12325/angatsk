@@ -1,7 +1,22 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { Employee } from '../models/user';
-import { Subject } from 'rxjs';
+import { Subject, Observable } from 'rxjs';
+
+export interface Student {
+  _id?: string;
+  name: string;
+  email: string;
+  mobile: number;
+  __v?: number;
+}
+
+export interface StudentApiResponse<T = any> {
+  status: boolean;
+  message?: string;
+  data: T;
+}
+
 interface apires {
   userId: number;
   id: number;
@@ -122,9 +137,28 @@ export class ApiService {
     return this.http.get<apires[]>('https://jsonplaceholder.typicode.com/posts')
   }
 
+  // Student API Methods
+  private studentApiUrl = 'http://localhost:3000/api';
+
+  getStudents(): Observable<Student[]> {
+    return this.http.get<Student[]>(`${this.studentApiUrl}/all`);
+  }
+
+  addStudent(student: Student): Observable<StudentApiResponse<Student>> {
+    return this.http.post<StudentApiResponse<Student>>(`${this.studentApiUrl}/add`, student);
+  }
+
+  updateStudent(id: string, student: Student): Observable<StudentApiResponse<Student>> {
+    return this.http.put<StudentApiResponse<Student>>(`${this.studentApiUrl}/${id}`, student);
+  }
+
+  deleteStudent(id: string): Observable<StudentApiResponse<Student>> {
+    return this.http.delete<StudentApiResponse<Student>>(`${this.studentApiUrl}/${id}`);
+  }
+
   trigger = signal('');
 
-  notify(val:string) {
+  notify(val: string) {
     this.trigger.set(val)
   }
 }

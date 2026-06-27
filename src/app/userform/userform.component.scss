@@ -1,0 +1,162 @@
+.student-manager {
+    background-color: #f9fafb;
+    min-height: 80vh;
+    border-radius: 16px;
+    padding: 1rem;
+}
+
+.form-wrap {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+.form-header h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 4px;
+    color: #111;
+}
+
+.form-header p {
+    font-size: 14px;
+    color: #9ca3af;
+    margin: 0 0 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 6px;
+}
+
+.input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-wrap .icon {
+    position: absolute;
+    left: 12px;
+    font-size: 15px;
+}
+
+.input-wrap input {
+    width: 100%;
+    padding: 10px 12px 10px 38px;
+    font-size: 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input-wrap input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.error {
+    font-size: 12px;
+    color: #ef4444;
+    margin-top: 4px;
+    display: block;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 11px;
+    background: #3b82f6;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: background 0.15s;
+}
+
+.submit-btn:hover:not(:disabled) {
+    background: #2563eb;
+}
+
+.submit-btn:disabled {
+    background: #93c5fd;
+    cursor: not-allowed;
+}
+
+/* List / Table Styles */
+.list-wrap {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    height: 100%;
+}
+
+.list-header h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #111;
+}
+
+.student-name-btn {
+    color: #2563eb;
+    transition: color 0.15s, transform 0.15s;
+    font-size: 0.95rem;
+
+    &:hover {
+        color: #1d4ed8;
+        text-decoration: underline !important;
+        transform: translateX(2px);
+    }
+}
+
+.table {
+    margin-bottom: 0;
+
+    thead th {
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+        color: #4b5563;
+        padding: 12px 16px;
+    }
+
+    tbody td {
+        padding: 14px 16px;
+    }
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.alert {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

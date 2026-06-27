@@ -30,7 +30,9 @@ export class AppComponent {
     { name: 'Nested-Form (Grandparent)', path: '/nested-form' },
     { name: 'User Reg Module', path: '/reg' },
     { name: 'Hotel Quotation Module', path: '/hotel' },
-    { name: 'Composite / Payment Tab Module', path: '/complate' }
+    { name: 'Composite / Payment Tab Module', path: '/complate' },
+    { name: '🛍️ E-Commerce Portal', path: '/ecommerce' },
+    { name: '🎓 Student Manager Form', path: '/userform' }
   ];
   newhoteldata: any[] = []
   hotelBookings = [

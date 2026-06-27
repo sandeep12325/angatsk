@@ -1,0 +1,141 @@
+<div class="container px-4 py-4 animate fade-in">
+  <h2 class="fw-extrabold mb-4 text-dark d-flex align-items-center gap-2">
+    <i class="bi bi-handbag-fill text-primary"></i> Shopping Cart
+  </h2>
+
+  <div class="row g-4" *ngIf="cartItems.length > 0; else emptyCart">
+    <!-- Left Column: Cart Items List -->
+    <div class="col-lg-8">
+      <div class="card border rounded-4 overflow-hidden shadow-sm">
+        <div class="p-4 bg-light border-bottom">
+          <h5 class="mb-0 fw-bold text-dark">Cart Items ({{ cartItems.length }} items)</h5>
+        </div>
+
+        <div class="divide-y d-grid">
+          <!-- Item Card -->
+          <div class="p-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 border-bottom position-relative" *ngFor="let item of cartItems">
+            <div class="d-flex align-items-center gap-3 col-sm-6">
+              <div class="cart-img-container rounded-3 overflow-hidden border">
+                <img [src]="item.product.image" class="cart-img" [alt]="item.product.name">
+              </div>
+              <div>
+                <h6 class="fw-bold text-dark mb-1">{{ item.product.name }}</h6>
+                <span class="badge bg-secondary-subtle text-secondary small">{{ item.product.category }}</span>
+                <div class="text-primary fw-bold mt-1 fs-6 d-sm-none">₹{{ item.product.price | number }} each</div>
+              </div>
+            </div>
+
+            <!-- Qty Counter & Price columns -->
+            <div class="d-flex align-items-center justify-content-between justify-content-sm-end gap-sm-4 w-100 col-sm-6 mt-3 mt-sm-0">
+              <!-- Price per item -->
+              <div class="d-none d-sm-block text-end">
+                <span class="text-muted small d-block">Unit Rate</span>
+                <span class="fw-medium text-dark">₹{{ item.product.price | number }}</span>
+              </div>
+
+              <!-- Quantity Selector -->
+              <div>
+                <span class="text-muted small d-block d-sm-none">Quantity</span>
+                <div class="quantity-controller d-flex align-items-center gap-2 bg-white border rounded-pill p-1">
+                  <button class="btn btn-qty rounded-circle" (click)="updateQuantity(item.product.id, item.quantity - 1)">
+                    <i class="bi bi-dash"></i>
+                  </button>
+                  <span class="qty-val px-1 fw-bold text-dark">{{ item.quantity }}</span>
+                  <button class="btn btn-qty rounded-circle" (click)="updateQuantity(item.product.id, item.quantity + 1)">
+                    <i class="bi bi-plus"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Total price -->
+              <div class="text-end">
+                <span class="text-muted small d-block">Total Rate</span>
+                <span class="fw-bold text-primary">₹{{ item.product.price * item.quantity | number }}</span>
+              </div>
+
+              <!-- Delete Button -->
+              <button class="btn btn-outline-danger btn-sm rounded-circle d-flex align-items-center justify-content-center p-2 delete-btn" (click)="removeItem(item.product.id)" title="Remove item">
+                <i class="bi bi-trash3-fill"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Summary Panel -->
+    <div class="col-lg-4">
+      <div class="card border rounded-4 p-4 shadow-sm bg-white">
+        <h4 class="fw-bold text-dark mb-4">Order Summary</h4>
+
+        <div class="d-grid gap-3 mb-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-muted">Subtotal Rate</span>
+            <span class="fw-bold text-dark">₹{{ subtotal | number }}</span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center" *ngIf="appliedDiscount > 0">
+            <span class="text-success">Discount ({{ appliedDiscount }}%)</span>
+            <span class="fw-bold text-success">-₹{{ discountAmount | number }}</span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-muted">Shipping Rate</span>
+            <span class="fw-bold text-dark" *ngIf="deliveryCharge > 0">₹{{ deliveryCharge | number }}</span>
+            <span class="fw-bold text-success" *ngIf="deliveryCharge === 0">FREE</span>
+          </div>
+          
+          <div class="text-muted small" style="margin-top: -10px;">
+            *Free shipping on order rates above ₹2,000
+          </div>
+        </div>
+
+        <!-- Promo Code Section -->
+        <div class="promo-section border-top pt-4 mb-4">
+          <label class="form-label small fw-bold text-muted mb-2">Have a promo code?</label>
+          <div class="input-group mb-2">
+            <input type="text" [(ngModel)]="promoCode" class="form-control uppercase-input" placeholder="e.g. VOLT20" [disabled]="appliedDiscount > 0">
+            <button class="btn btn-dark" (click)="applyPromo()" [disabled]="appliedDiscount > 0">Apply</button>
+          </div>
+          <div *ngIf="promoError" class="text-danger small"><i class="bi bi-exclamation-circle-fill"></i> {{ promoError }}</div>
+          <div *ngIf="promoSuccess" class="text-success small"><i class="bi bi-check-circle-fill"></i> {{ promoSuccess }}</div>
+          <div class="text-muted small mt-1">Hint: Try <strong>VOLT20</strong> (20% off) or <strong>WELCOME10</strong> (10% off)</div>
+        </div>
+
+        <hr class="opacity-10 my-4">
+
+        <!-- Grand Total -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 class="fw-bold mb-0 text-dark">Order Total</h5>
+          <h3 class="fw-extrabold text-primary mb-0">₹{{ grandTotal | number }}</h3>
+        </div>
+
+        <!-- Checkout Action Button -->
+        <button class="btn btn-primary-gradient w-100 py-3 rounded-pill fw-bold text-lg" (click)="onProceedToCheckout()">
+          Proceed to Checkout <i class="bi bi-arrow-right-short fs-5 ms-1"></i>
+        </button>
+
+        <div class="text-center mt-3">
+          <a routerLink="/ecommerce/products" class="text-decoration-none small hover-link text-primary fw-medium">
+            Continue Shopping
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty Cart State -->
+  <ng-template #emptyCart>
+    <div class="text-center py-5 my-5">
+      <div class="empty-cart-icon mb-3 mx-auto">
+        <i class="bi bi-handbag fs-1 text-muted"></i>
+      </div>
+      <h3 class="fw-bold">Your shopping cart is empty</h3>
+      <p class="text-muted max-w-sm mx-auto">Looks like you haven't added anything to your cart yet. Head back to our catalog to find premium gear and apparel.</p>
+      <a routerLink="/ecommerce/products" class="btn btn-primary-gradient px-5 py-3 rounded-pill fw-bold mt-3 shadow-md">
+        Explore Catalog Items
+      </a>
+    </div>
+  </ng-template>
+
+</div>

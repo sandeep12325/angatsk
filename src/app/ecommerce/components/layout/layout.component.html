@@ -1,0 +1,127 @@
+<nav class="navbar navbar-expand-lg navbar-dark ecom-navbar sticky-top">
+  <div class="container px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/ecommerce/products">
+      <div class="brand-logo">
+        <i class="bi bi-lightning-charge-fill"></i>
+      </div>
+      <span class="brand-name fw-extrabold tracking-tight">Volt<span class="text-primary-gradient">Market</span></span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#ecomNavbar" aria-controls="ecomNavbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="ecomNavbar">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-2">
+        <li class="nav-item">
+          <a class="nav-link px-3" routerLink="/ecommerce/products" routerLinkActive="active">
+            <i class="bi bi-grid-fill me-1"></i> Catalog
+          </a>
+        </li>
+        <li class="nav-item" *ngIf="user">
+          <a class="nav-link px-3" routerLink="/ecommerce/account" routerLinkActive="active">
+            <i class="bi bi-person-badge-fill me-1"></i> My Account
+          </a>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-3">
+        <!-- Cart Action -->
+        <a routerLink="/ecommerce/cart" class="btn btn-cart position-relative d-flex align-items-center justify-content-center" title="Shopping Cart">
+          <i class="bi bi-handbag-fill fs-5"></i>
+          <span *ngIf="cartCount > 0" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger-gradient shadow-sm">
+            {{ cartCount }}
+          </span>
+        </a>
+
+        <!-- User profile or login button -->
+        <ng-container *ngIf="user; else loginButton">
+          <div class="dropdown">
+            <button class="btn btn-user d-flex align-items-center gap-2 dropdown-toggle" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+              <div class="user-avatar-small">
+                {{ user.name.charAt(0).toUpperCase() }}
+              </div>
+              <span class="d-none d-md-inline text-white-50 fw-medium">{{ user.name }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-2 rounded-3 animate fade-in" aria-labelledby="userMenu">
+              <li>
+                <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2" routerLink="/ecommerce/account">
+                  <i class="bi bi-person-circle"></i> Profile Overview
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2" routerLink="/ecommerce/account">
+                  <i class="bi bi-clock-history"></i> Order Tracking
+                </a>
+              </li>
+              <li><hr class="dropdown-divider bg-dark-border"></li>
+              <li>
+                <button class="dropdown-item py-2 px-3 text-danger d-flex align-items-center gap-2" (click)="onLogout()">
+                  <i class="bi bi-box-arrow-right"></i> Sign Out
+                </button>
+              </li>
+            </ul>
+          </div>
+        </ng-container>
+        <ng-template #loginButton>
+          <a routerLink="/ecommerce/login" class="btn btn-login-nav fw-bold px-4 py-2 rounded-pill shadow-sm">
+            Sign In
+          </a>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Router Content -->
+<main class="ecom-main-content">
+  <router-outlet></router-outlet>
+</main>
+
+<!-- Footer -->
+<footer class="ecom-footer py-5 mt-5">
+  <div class="container px-4">
+    <div class="row gy-4">
+      <div class="col-lg-5 col-md-12">
+        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+          <i class="bi bi-lightning-charge-fill text-warning"></i> VoltMarket
+        </h5>
+        <p class="text-muted footer-desc">
+          Building the future of digital shopping with lightning-fast speeds, premium catalog rates, and intuitive checkout experiences.
+        </p>
+        <div class="d-flex gap-3 social-links">
+          <a class="social-icon"><i class="bi bi-facebook"></i></a>
+          <a class="social-icon"><i class="bi bi-twitter-x"></i></a>
+          <a class="social-icon"><i class="bi bi-instagram"></i></a>
+          <a class="social-icon"><i class="bi bi-github"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <h6 class="text-white fw-bold mb-3">Core Modules</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a routerLink="/ecommerce/products">Products Catalog</a></li>
+          <li><a routerLink="/ecommerce/cart">Shopping Cart</a></li>
+          <li><a routerLink="/ecommerce/account">User Account Dashboard</a></li>
+          <li><a routerLink="/ecommerce/login">Authentication Gate</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <h6 class="text-white fw-bold mb-3">Newsletter</h6>
+        <p class="text-muted">Subscribe to stay updated with seasonal discounts and new catalog rates.</p>
+        <div class="input-group newsletter-input border-0">
+          <input type="email" class="form-control bg-dark border-0 text-white" placeholder="Enter your email">
+          <button class="btn btn-primary-gradient px-4 border-0" type="button">Subscribe</button>
+        </div>
+      </div>
+    </div>
+    <hr class="my-4 border-secondary opacity-25">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 text-muted small">
+      <div>&copy; 2026 VoltMarket Inc. All rights reserved.</div>
+      <div class="d-flex gap-4">
+        <a>Terms of Service</a>
+        <a>Privacy Policy</a>
+        <a>Return Guidelines</a>
+      </div>
+    </div>
+  </div>
+</footer>
