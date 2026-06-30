@@ -28,6 +28,8 @@ export class UserformComponent implements OnInit {
 
   ngOnInit() {
     this.loadStudents();
+    console.log("ggg");
+
   }
 
   loadStudents() {

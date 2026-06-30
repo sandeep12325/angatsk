@@ -3,10 +3,21 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
+    "start": "ng serve --configuration development",
+    "start:staging": "ng serve --configuration staging",
+    "start:prod": "ng serve --configuration production",
+    "build": "ng build --configuration development",
+    "build:staging": "ng build --configuration staging",
+    "build:prod": "ng build --configuration production --aot true",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:coverage": "ng test --code-coverage --watch=false",
+    "test:ci": "ng test --watch=false --browsers=ChromeHeadless",
+    "lint": "ng lint",
+    "lint:fix": "ng lint --fix",
+    "analyze": "ng build --configuration production --stats-json && npx webpack-bundle-analyzer dist/stats.json",
+    "clean": "rm -rf dist",
+    "prebuild:prod": "npm run clean && npm run lint"
   },
   "private": true,
   "dependencies": {
