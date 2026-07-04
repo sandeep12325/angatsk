@@ -5,11 +5,13 @@ import { ApiService } from './service/api.service';
 import { PaymentTabComponent } from "./coposite/payment-tab/payment-tab.component";
 import { AuthService } from './service/auth.service';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from "@angular/forms";
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, DashboardComponent, PaymentTabComponent, CommonModule],
+  imports: [RouterOutlet, DashboardComponent, PaymentTabComponent, CommonModule, FormsModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -123,17 +125,24 @@ export class AppComponent {
     }
   ];
   title = 'angtask';
+  html: SafeHtml;
   constructor(
     private apser: ApiService,
     private router: Router,
-    public authService: AuthService
+    public authService: AuthService,
+    private sanitizer: DomSanitizer
   ) {
+    this.html = this.sanitizer.bypassSecurityTrustHtml(
+      `<h1>Helddlo</h1><script>alert("Hack")</script>`
+    );
 
     effect(() => {
 
       // console.log("call signal", this.apser.trigger());
     })
   }
+  content =
+    '<h1>Helddlo</h1><script>alert("Hack")</script>';
 
   get isLoggedIn(): boolean {
     return this.authService.isLoggedIn();
@@ -204,5 +213,13 @@ export class AppComponent {
     this.hotelBookings[hotel].RTselected.splice(roomindex, 1)
   }
 
+  data = {
+    marks: 50,
+    test: 0,
+  }
+  onsubmit() {
+    this.data.test = this.data.marks
+    console.log(this.data);
+  }
 
 }
