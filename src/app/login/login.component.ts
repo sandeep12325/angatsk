@@ -14,6 +14,7 @@ import { AuthService } from '../service/auth.service';
 export class LoginComponent {
   loginForm: FormGroup;
   submitted = false;
+  isLoading = false;
   errorMessage = '';
 
   constructor(
@@ -23,8 +24,7 @@ export class LoginComponent {
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
-      rememberMe: [false]
+      password: ['', [Validators.required, Validators.minLength(6)]]
     });
   }
 
@@ -36,18 +36,18 @@ export class LoginComponent {
       return;
     }
 
+    this.isLoading = true;
     const { email, password } = this.loginForm.value;
-    const success = this.authService.login(email, password);
 
-    if (success) {
-      if (this.authService.isFirstTimeLogin()) {
-        this.router.navigate(['/change-password']);
-      } else {
-        this.router.navigate(['/pagination']);
+    this.authService.login({ email, password }).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        this.router.navigate(['/dashboard']);
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorMessage = err.error?.message || 'Invalid email or password. Please try again.';
       }
-    } else {
-      this.errorMessage = 'Galat Email ya Password! Kripya sahi details daalein.';
-    }
+    });
   }
 }
-

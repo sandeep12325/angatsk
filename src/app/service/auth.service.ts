@@ -1,131 +1,99 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal, computed } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
 
-export interface User {
+export interface UserSession {
+  _id: string;
+  name: string;
   email: string;
-  password?: string;
-  isFirstTimeLogin: boolean;
-}
-
-export interface AuthSession {
-  email: string;
-  isLoggedIn: boolean;
-  isFirstTimeLogin: boolean;
+  role: 'admin' | 'teacher' | 'student';
+  token: string;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private USERS_KEY = 'mock_users_db';
-  private SESSION_KEY = 'auth_session';
+  private apiUrl = 'http://localhost:5000/api/auth';
+  
+  // Writable Signal for keeping track of the current authenticated user session
+  currentUser = signal<UserSession | null>(null);
 
-  private defaultUsers: User[] = [
-    { email: 'first@example.com', password: 'password123', isFirstTimeLogin: true },
-    { email: 'regular@example.com', password: 'password123', isFirstTimeLogin: false }
-  ];
+  // Computed signals derived from the current user session signal
+  isLoggedIn = computed(() => this.currentUser() !== null);
+  userRole = computed(() => this.currentUser()?.role || null);
+  isAdmin = computed(() => this.currentUser()?.role === 'admin');
+  isTeacher = computed(() => this.currentUser()?.role === 'teacher');
 
-  constructor() {
-    this.initDatabase();
+  constructor(private http: HttpClient) {
+    this.loadSession();
   }
 
   /**
-   * Initialize mock users in localStorage if not already present.
+   * Log in user by hitting the backend API.
    */
-  private initDatabase(): void {
-    if (!localStorage.getItem(this.USERS_KEY)) {
-      localStorage.setItem(this.USERS_KEY, JSON.stringify(this.defaultUsers));
-    }
+  login(credentials: { email: string; password?: string }): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/login`, credentials).pipe(
+      tap((res) => {
+        if (res && res.token) {
+          const sessionData: UserSession = {
+            _id: res._id,
+            name: res.name,
+            email: res.email,
+            role: res.role,
+            token: res.token
+          };
+          this.setSession(sessionData);
+        }
+      })
+    );
   }
 
   /**
-   * Retrieve all users from localStorage.
+   * Register a user (students, teachers, admins) by hitting the backend API.
    */
-  private getUsers(): User[] {
-    const data = localStorage.getItem(this.USERS_KEY);
-    return data ? JSON.parse(data) : this.defaultUsers;
+  register(userData: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/register`, userData);
   }
 
   /**
-   * Save the updated users list back to localStorage.
+   * Fetch details of currently logged in user profile using the active token.
    */
-  private saveUsers(users: User[]): void {
-    localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
+  getProfile(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/me`);
   }
 
   /**
-   * Log user in by verifying credentials.
-   */
-  login(email: string, password: string): boolean {
-    const users = this.getUsers();
-    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
-
-    if (user) {
-      const session: AuthSession = {
-        email: user.email,
-        isLoggedIn: true,
-        isFirstTimeLogin: user.isFirstTimeLogin
-      };
-      sessionStorage.setItem(this.SESSION_KEY, JSON.stringify(session));
-      return true;
-    }
-    return false;
-  }
-
-  /**
-   * Check if user is logged in.
-   */
-  isLoggedIn(): boolean {
-    const session = this.getSession();
-    return !!(session && session.isLoggedIn);
-  }
-
-  /**
-   * Check if logged in user is logging in for the first time.
-   */
-  isFirstTimeLogin(): boolean {
-    const session = this.getSession();
-    return !!(session && session.isLoggedIn && session.isFirstTimeLogin);
-  }
-
-  /**
-   * Retrieve current session details.
-   */
-  getSession(): AuthSession | null {
-    const data = sessionStorage.getItem(this.SESSION_KEY);
-    return data ? JSON.parse(data) : null;
-  }
-
-  /**
-   * Change password for the currently logged in user.
-   */
-  changePassword(password: string): boolean {
-    const session = this.getSession();
-    if (!session || !session.isLoggedIn) {
-      return false;
-    }
-
-    const users = this.getUsers();
-    const userIndex = users.findIndex(u => u.email.toLowerCase() === session.email.toLowerCase());
-
-    if (userIndex !== -1) {
-      // Update password and flag
-      users[userIndex].password = password;
-      users[userIndex].isFirstTimeLogin = false;
-      this.saveUsers(users);
-
-      // Update active session
-      session.isFirstTimeLogin = false;
-      sessionStorage.setItem(this.SESSION_KEY, JSON.stringify(session));
-      return true;
-    }
-
-    return false;
-  }
-
-  /**
-   * Log user out.
+   * Log user out and clean local storage session.
    */
   logout(): void {
-    sessionStorage.removeItem(this.SESSION_KEY);
+    localStorage.removeItem('school_mgmt_token');
+    localStorage.removeItem('school_mgmt_user');
+    this.currentUser.set(null);
+  }
+
+  /**
+   * Save session data to local storage and update current session signal.
+   */
+  private setSession(session: UserSession): void {
+    localStorage.setItem('school_mgmt_token', session.token);
+    localStorage.setItem('school_mgmt_user', JSON.stringify(session));
+    this.currentUser.set(session);
+  }
+
+  /**
+   * Load session from local storage on app load.
+   */
+  private loadSession(): void {
+    const token = localStorage.getItem('school_mgmt_token');
+    const userJson = localStorage.getItem('school_mgmt_user');
+    if (token && userJson) {
+      try {
+        const user = JSON.parse(userJson) as UserSession;
+        this.currentUser.set(user);
+      } catch (e) {
+        this.logout();
+      }
+    }
   }
 }

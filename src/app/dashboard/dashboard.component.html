@@ -1,16 +1,818 @@
-<div class="container mt-4">
+<div class="d-flex flex-column flex-md-row min-vh-100 bg-light">
+  
+  <!-- Sidebar -->
+  <aside class="sidebar bg-dark text-white p-3 d-flex flex-column border-end border-secondary">
+    <div class="brand-section mb-4 d-flex align-items-center gap-2 px-2">
+      <i class="bi bi-mortarboard-fill text-primary fs-2"></i>
+      <div>
+        <h5 class="mb-0 fw-bold">School Manager</h5>
+        <span class="badge bg-primary text-white fs-xs px-2 py-0.5">v1.0.0</span>
+      </div>
+    </div>
 
-  <div class="d-flex flex-wrap gap-2">
+    <!-- Active User Profile Section -->
+    @if (currentUser()) {
+      <div class="user-profile-section p-3 rounded bg-secondary-dark mb-4 d-flex align-items-center gap-3">
+        <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold">
+          {{ currentUser()?.name?.charAt(0) | uppercase }}
+        </div>
+        <div class="overflow-hidden">
+          <div class="text-white fw-semibold text-truncate small">{{ currentUser()?.name }}</div>
+          <div class="text-white-50 text-truncate fs-xs uppercase">{{ currentUser()?.role }}</div>
+        </div>
+      </div>
+    }
 
-    <a *ngFor="let f of features"
-       [routerLink]="f.route"
-       routerLinkActive="active-btn"
-       class="btn btn-sm btn-outline-primary fw-semibold">
-       
-       {{ f.name }}
-       
-    </a>
+    <!-- Sidebar Navigation Links -->
+    <nav class="nav flex-column gap-1 flex-grow-1">
+      <button 
+        class="nav-link btn btn-dark text-start d-flex align-items-center gap-2 py-2.5 px-3 rounded border-0" 
+        [class.active]="activeTab() === 'overview'"
+        (click)="selectTab('overview')">
+        <i class="bi bi-grid-1x2-fill"></i>
+        <span>Overview</span>
+      </button>
 
-  </div>
+      <button 
+        class="nav-link btn btn-dark text-start d-flex align-items-center gap-2 py-2.5 px-3 rounded border-0" 
+        [class.active]="activeTab() === 'students'"
+        (click)="selectTab('students')">
+        <i class="bi bi-people-fill"></i>
+        <span>Students</span>
+      </button>
+
+      <button 
+        class="nav-link btn btn-dark text-start d-flex align-items-center gap-2 py-2.5 px-3 rounded border-0" 
+        [class.active]="activeTab() === 'teachers'"
+        (click)="selectTab('teachers')">
+        <i class="bi bi-person-badge-fill"></i>
+        <span>Teachers</span>
+      </button>
+
+      <button 
+        class="nav-link btn btn-dark text-start d-flex align-items-center gap-2 py-2.5 px-3 rounded border-0" 
+        [class.active]="activeTab() === 'classes'"
+        (click)="selectTab('classes')">
+        <i class="bi bi-journal-bookmark-fill"></i>
+        <span>Classes</span>
+      </button>
+
+      <button 
+        class="nav-link btn btn-dark text-start d-flex align-items-center gap-2 py-2.5 px-3 rounded border-0" 
+        [class.active]="activeTab() === 'register'"
+        (click)="selectTab('register')">
+        <i class="bi bi-person-plus-fill"></i>
+        <span>Add Account</span>
+      </button>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="pt-3 border-top border-secondary mt-3">
+      <button (click)="logout()" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2 py-2">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Sign Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Space -->
+  <main class="main-content flex-grow-1 p-3 p-md-4 overflow-auto">
+    
+    <!-- Top Bar Header -->
+    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom">
+      <div>
+        <h2 class="fw-bold mb-0 text-dark">
+          @if (activeTab() === 'overview') { Overview }
+          @else if (activeTab() === 'students') { Student Directory }
+          @else if (activeTab() === 'teachers') { Faculty Directory }
+          @else if (activeTab() === 'classes') { Classroom Manager }
+          @else if (activeTab() === 'register') { Create Profile }
+        </h2>
+        <p class="text-muted mb-0 small">Dashboard / School Management / {{ activeTab() | titlecase }}</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button (click)="refreshAllData()" class="btn btn-white border shadow-sm btn-sm d-flex align-items-center gap-1.5 py-2 px-3">
+          <i class="bi bi-arrow-clockwise"></i>
+          <span>Reload Data</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Global Success / Error Alerts -->
+    @if (successMsg) {
+      <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4 d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-check-circle-fill fs-5"></i>
+        <div>{{ successMsg }}</div>
+        <button type="button" class="btn-close" (click)="clearAlerts()"></button>
+      </div>
+    }
+    @if (errorMsg) {
+      <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4 d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <div>{{ errorMsg }}</div>
+        <button type="button" class="btn-close" (click)="clearAlerts()"></button>
+      </div>
+    }
+
+    <!-- TAB CONTENTS -->
+    
+    <!-- 1. OVERVIEW VIEW -->
+    @if (activeTab() === 'overview') {
+      <div class="fade-in animate">
+        
+        <!-- Stats Cards Grid -->
+        <div class="row g-3 mb-4">
+          <!-- Students Card -->
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card card-stat border-0 shadow-sm rounded-3 bg-gradient-blue text-white p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-white-50 uppercase fs-xs fw-bold mb-1">Total Students</h6>
+                  <h2 class="fw-extrabold mb-0">{{ totalStudents() }}</h2>
+                </div>
+                <div class="icon-shape bg-white bg-opacity-20 rounded-circle p-3">
+                  <i class="bi bi-people-fill fs-3"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Teachers Card -->
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card card-stat border-0 shadow-sm rounded-3 bg-gradient-green text-white p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-white-50 uppercase fs-xs fw-bold mb-1">Total Teachers</h6>
+                  <h2 class="fw-extrabold mb-0">{{ totalTeachers() }}</h2>
+                </div>
+                <div class="icon-shape bg-white bg-opacity-20 rounded-circle p-3">
+                  <i class="bi bi-person-badge-fill fs-3"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Classes Card -->
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card card-stat border-0 shadow-sm rounded-3 bg-gradient-purple text-white p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-white-50 uppercase fs-xs fw-bold mb-1">Total Classes</h6>
+                  <h2 class="fw-extrabold mb-0">{{ totalClasses() }}</h2>
+                </div>
+                <div class="icon-shape bg-white bg-opacity-20 rounded-circle p-3">
+                  <i class="bi bi-journal-bookmark-fill fs-3"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Avg Occupancy Card -->
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card card-stat border-0 shadow-sm rounded-3 bg-gradient-orange text-white p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-white-50 uppercase fs-xs fw-bold mb-1">Avg Occupancy</h6>
+                  <h2 class="fw-extrabold mb-0">{{ avgClassOccupancy() }} <span class="fs-6 fw-normal">/ class</span></h2>
+                </div>
+                <div class="icon-shape bg-white bg-opacity-20 rounded-circle p-3">
+                  <i class="bi bi-pie-chart-fill fs-3"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Widgets -->
+        <div class="row g-4">
+          <!-- Class Teacher Schedule / Info -->
+          <div class="col-12 col-lg-7">
+            <div class="card border-0 shadow-sm rounded-3 p-4 bg-white h-100">
+              <h5 class="fw-bold mb-3 text-dark d-flex align-items-center gap-2">
+                <i class="bi bi-award-fill text-primary"></i>
+                <span>Active Classroom Details</span>
+              </h5>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Class Name</th>
+                      <th>Section</th>
+                      <th>Class Teacher</th>
+                      <th>Strength</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (cls of classes(); track cls._id) {
+                      <tr>
+                        <td><strong>{{ cls.name }}</strong></td>
+                        <td><span class="badge bg-secondary">{{ cls.section }}</span></td>
+                        <td>{{ cls.classTeacher?.user?.name || 'Not Assigned' }}</td>
+                        <td>
+                          <span class="badge bg-info text-dark fw-bold">{{ cls.students?.length || 0 }} Students</span>
+                        </td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">No classes created yet. Go to Classes tab to add one!</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick System Access Card -->
+          <div class="col-12 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-3 p-4 bg-white h-100">
+              <h5 class="fw-bold mb-3 text-dark">Quick Operations</h5>
+              <div class="d-grid gap-2">
+                <button (click)="selectTab('register')" class="btn btn-light border py-2.5 text-start d-flex align-items-center justify-content-between">
+                  <span class="d-flex align-items-center gap-2"><i class="bi bi-person-plus-fill text-primary fs-5"></i> Enroll New Student / Teacher</span>
+                  <i class="bi bi-chevron-right text-muted"></i>
+                </button>
+                <button (click)="selectTab('classes')" class="btn btn-light border py-2.5 text-start d-flex align-items-center justify-content-between">
+                  <span class="d-flex align-items-center gap-2"><i class="bi bi-plus-circle-fill text-success fs-5"></i> Setup New Class</span>
+                  <i class="bi bi-chevron-right text-muted"></i>
+                </button>
+                <button (click)="selectTab('students')" class="btn btn-light border py-2.5 text-start d-flex align-items-center justify-content-between">
+                  <span class="d-flex align-items-center gap-2"><i class="bi bi-card-list text-info fs-5"></i> Manage Enrolled Students</span>
+                  <i class="bi bi-chevron-right text-muted"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    }
+
+    <!-- 2. STUDENTS VIEW -->
+    @if (activeTab() === 'students') {
+      <div class="fade-in animate">
+        
+        <!-- Search and Filter Bar -->
+        <div class="card border-0 shadow-sm mb-4 bg-white p-3 rounded-3">
+          <div class="row g-2.5 align-items-center">
+            <div class="col-12 col-md-5">
+              <div class="input-group">
+                <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-search"></i></span>
+                <input 
+                  type="text" 
+                  class="form-control bg-light border-0" 
+                  placeholder="Search students by name or roll number..."
+                  [ngModel]="studentSearch()"
+                  (ngModelChange)="studentSearch.set($event)"
+                />
+              </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4">
+              <select 
+                class="form-select bg-light border-0" 
+                [ngModel]="classFilter()"
+                (ngModelChange)="classFilter.set($event)">
+                <option value="">-- All Classes --</option>
+                @for (cls of classes(); track cls._id) {
+                  <option [value]="cls._id">{{ cls.name }} - {{ cls.section }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Students Table List -->
+          <div [class]="editingStudent ? 'col-12 col-lg-8' : 'col-12'">
+            <div class="card border-0 shadow-sm rounded-3 p-4 bg-white">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Roll No</th>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Class</th>
+                      <th>Guardian</th>
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (student of filteredStudents(); track student._id) {
+                      <tr>
+                        <td><code>{{ student.rollNumber }}</code></td>
+                        <td>
+                          <div class="fw-bold text-dark">{{ student.user?.name }}</div>
+                          <span class="fs-xs text-muted uppercase">{{ student.gender }}</span>
+                        </td>
+                        <td>{{ student.user?.email }}</td>
+                        <td>
+                          @if (student.class) {
+                            <span class="badge bg-primary">{{ student.class.name }} - {{ student.class.section }}</span>
+                          } @else {
+                            <span class="badge bg-light text-dark border">Not Assigned</span>
+                          }
+                        </td>
+                        <td>
+                          <div class="small fw-semibold">{{ student.guardianName }}</div>
+                          <div class="fs-xs text-muted">{{ student.guardianPhone }}</div>
+                        </td>
+                        <td class="text-end">
+                          <div class="d-inline-flex gap-1.5">
+                            <button (click)="startEditStudent(student)" class="btn btn-sm btn-outline-primary" title="Edit Profile">
+                              <i class="bi bi-pencil-square"></i>
+                            </button>
+                            <button (click)="deleteStudent(student._id)" class="btn btn-sm btn-outline-danger" title="Delete Account">
+                              <i class="bi bi-trash"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No student records match search criteria.</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Student Panel -->
+          @if (editingStudent) {
+            <div class="col-12 col-lg-4">
+              <div class="card border-0 shadow-sm rounded-3 p-4 bg-white sticky-top" style="top: 20px;">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                  <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-pencil-square text-primary"></i> Edit Profile</h5>
+                  <button type="button" class="btn-close" (click)="editingStudent = null"></button>
+                </div>
+                
+                <form (ngSubmit)="saveStudent()">
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Full Name</label>
+                    <input type="text" class="form-control" [(ngModel)]="editingStudent.name" name="name" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Roll Number</label>
+                    <input type="text" class="form-control" [(ngModel)]="editingStudent.rollNumber" name="rollNumber" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Gender</label>
+                    <select class="form-select" [(ngModel)]="editingStudent.gender" name="gender">
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Date of Birth</label>
+                    <input type="date" class="form-control" [ngModel]="editingStudent.dateOfBirth | date:'yyyy-MM-dd'" (ngModelChange)="editingStudent.dateOfBirth = $event" name="dob" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Guardian Name</label>
+                    <input type="text" class="form-control" [(ngModel)]="editingStudent.guardianName" name="gName" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Guardian Phone</label>
+                    <input type="text" class="form-control" [(ngModel)]="editingStudent.guardianPhone" name="gPhone" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Address</label>
+                    <textarea class="form-control" rows="2" [(ngModel)]="editingStudent.address" name="address"></textarea>
+                  </div>
+                  <div class="mb-4">
+                    <label class="form-label small fw-bold">Assign Classroom</label>
+                    <select class="form-select" [(ngModel)]="editingStudent.classId" name="classId">
+                      <option value="">-- Unassigned / None --</option>
+                      @for (cls of classes(); track cls._id) {
+                        <option [value]="cls._id">{{ cls.name }} - {{ cls.section }}</option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Save Changes</button>
+                    <button type="button" class="btn btn-outline-secondary" (click)="editingStudent = null">Cancel</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          }
+        </div>
+
+      </div>
+    }
+
+    <!-- 3. TEACHERS VIEW -->
+    @if (activeTab() === 'teachers') {
+      <div class="fade-in animate">
+        
+        <!-- Filter Bar -->
+        <div class="card border-0 shadow-sm mb-4 bg-white p-3 rounded-3">
+          <div class="row g-2 align-items-center">
+            <div class="col-12 col-md-6">
+              <div class="input-group">
+                <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-search"></i></span>
+                <input 
+                  type="text" 
+                  class="form-control bg-light border-0" 
+                  placeholder="Search faculty by name or employee ID..."
+                  [ngModel]="teacherSearch()"
+                  (ngModelChange)="teacherSearch.set($event)"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Faculty Table -->
+          <div [class]="editingTeacher ? 'col-12 col-lg-8' : 'col-12'">
+            <div class="card border-0 shadow-sm rounded-3 p-4 bg-white">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Employee ID</th>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Specializations</th>
+                      <th>Phone</th>
+                      @if (currentUser()?.role === 'admin') { <th>Salary</th> }
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (teacher of filteredTeachers(); track teacher._id) {
+                      <tr>
+                        <td><code>{{ teacher.employeeId }}</code></td>
+                        <td><strong class="text-dark">{{ teacher.user?.name }}</strong></td>
+                        <td>{{ teacher.user?.email }}</td>
+                        <td>
+                          <div class="d-flex flex-wrap gap-1">
+                            @for (spec of teacher.specialization; track spec) {
+                              <span class="badge bg-light text-primary border border-primary-subtle fs-xs">{{ spec }}</span>
+                            } @empty {
+                              <span class="text-muted small">None Listed</span>
+                            }
+                          </div>
+                        </td>
+                        <td>{{ teacher.phone }}</td>
+                        @if (currentUser()?.role === 'admin') {
+                          <td><strong>${{ teacher.salary }}</strong></td>
+                        }
+                        <td class="text-end">
+                          <div class="d-inline-flex gap-1.5">
+                            <button (click)="startEditTeacher(teacher)" class="btn btn-sm btn-outline-primary" title="Edit Teacher">
+                              <i class="bi bi-pencil-square"></i>
+                            </button>
+                            <button (click)="deleteTeacher(teacher._id)" class="btn btn-sm btn-outline-danger" title="Delete Faculty Account">
+                              <i class="bi bi-trash"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No faculty records match search criteria.</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Teacher Modal/Card -->
+          @if (editingTeacher) {
+            <div class="col-12 col-lg-4">
+              <div class="card border-0 shadow-sm rounded-3 p-4 bg-white sticky-top" style="top: 20px;">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                  <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-pencil-square text-primary"></i> Edit Faculty</h5>
+                  <button type="button" class="btn-close" (click)="editingTeacher = null"></button>
+                </div>
+                
+                <form (ngSubmit)="saveTeacher()">
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Full Name</label>
+                    <input type="text" class="form-control" [(ngModel)]="editingTeacher.name" name="tName" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Employee ID</label>
+                    <input type="text" class="form-control" [(ngModel)]="editingTeacher.employeeId" name="empId" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Phone</label>
+                    <input type="text" class="form-control" [(ngModel)]="editingTeacher.phone" name="phone" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Specializations (comma separated)</label>
+                    <input type="text" class="form-control" [(ngModel)]="editingTeacher.specializationStr" name="spec" placeholder="Maths, Science, Algebra" />
+                  </div>
+                  @if (currentUser()?.role === 'admin') {
+                    <div class="mb-4">
+                      <label class="form-label small fw-bold">Salary ($)</label>
+                      <input type="number" class="form-control" [(ngModel)]="editingTeacher.salary" name="salary" />
+                    </div>
+                  }
+
+                  <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Save Changes</button>
+                    <button type="button" class="btn btn-outline-secondary" (click)="editingTeacher = null">Cancel</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          }
+        </div>
+
+      </div>
+    }
+
+    <!-- 4. CLASSES VIEW -->
+    @if (activeTab() === 'classes') {
+      <div class="fade-in animate">
+        
+        <div class="row g-4">
+          
+          <!-- Classes List Card Grid -->
+          <div [class]="selectedClassForDetail || editingClass ? 'col-12 col-lg-7' : 'col-12 col-lg-8'">
+            
+            <!-- Setup Class Panel -->
+            @if (currentUser()?.role === 'admin') {
+              <div class="card border-0 shadow-sm rounded-3 p-4 bg-white mb-4">
+                <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-plus-circle text-primary"></i> Create Classroom</h5>
+                <form (ngSubmit)="createClass()" class="row g-3">
+                  <div class="col-12 col-sm-4">
+                    <input type="text" class="form-control" placeholder="Class Name (e.g. Grade 10)" [(ngModel)]="newClassName" name="cName" required />
+                  </div>
+                  <div class="col-12 col-sm-3">
+                    <input type="text" class="form-control" placeholder="Section (e.g. A)" [(ngModel)]="newClassSection" name="cSec" required />
+                  </div>
+                  <div class="col-12 col-sm-3">
+                    <select class="form-select" [(ngModel)]="newClassTeacherId" name="cTeacher">
+                      <option value="">-- Assign Teacher --</option>
+                      @for (t of teachers(); track t._id) {
+                        <option [value]="t._id">{{ t.user?.name }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="col-12 col-sm-2 d-grid">
+                    <button type="submit" class="btn btn-primary">Create</button>
+                  </div>
+                </form>
+              </div>
+            }
+
+            <!-- Classroom Cards -->
+            <div class="row g-3">
+              @for (cls of classes(); track cls._id) {
+                <div class="col-12 col-sm-6">
+                  <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white h-100">
+                    <div class="card-header bg-light border-0 py-3 d-flex justify-content-between align-items-center">
+                      <h6 class="fw-bold mb-0 text-dark">{{ cls.name }} - Section {{ cls.section }}</h6>
+                      <div class="d-flex gap-1">
+                        <button (click)="startEditClass(cls)" class="btn btn-xs btn-outline-secondary p-1 border-0" title="Edit Class"><i class="bi bi-pencil-square"></i></button>
+                        @if (currentUser()?.role === 'admin') {
+                          <button (click)="deleteClass(cls._id)" class="btn btn-xs btn-outline-danger p-1 border-0" title="Delete Class"><i class="bi bi-trash"></i></button>
+                        }
+                      </div>
+                    </div>
+                    <div class="card-body p-3.5 d-flex flex-column justify-content-between">
+                      <div class="mb-3">
+                        <div class="text-muted small uppercase mb-1">Class Teacher</div>
+                        <strong class="text-dark fs-sm">{{ cls.classTeacher?.user?.name || 'Unassigned' }}</strong>
+                      </div>
+                      <div class="d-flex justify-content-between align-items-center mt-3 pt-2.5 border-top">
+                        <span class="badge bg-light text-dark border"><i class="bi bi-people-fill"></i> {{ cls.students?.length || 0 }} Enrolled</span>
+                        <button (click)="viewClassDetails(cls)" class="btn btn-primary btn-sm py-1.5 px-3">
+                          <span>Manage</span> <i class="bi bi-arrow-right small"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              } @empty {
+                <div class="col-12">
+                  <div class="alert alert-light text-center py-5 shadow-sm rounded border">
+                    <i class="bi bi-journal-bookmark fs-1 text-muted mb-3 d-block"></i>
+                    <h5>No Classrooms Created Yet</h5>
+                    <p class="text-muted">Fill out the creation form above to launch your first classroom.</p>
+                  </div>
+                </div>
+              }
+            </div>
+
+          </div>
+
+          <!-- Edit Class Panel (Floating Sidepanel) -->
+          @if (editingClass) {
+            <div class="col-12 col-lg-5">
+              <div class="card border-0 shadow-sm rounded-3 p-4 bg-white sticky-top" style="top: 20px;">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                  <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-pencil-square text-primary"></i> Edit Classroom</h5>
+                  <button type="button" class="btn-close" (click)="editingClass = null"></button>
+                </div>
+
+                <form (ngSubmit)="saveClass()">
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Class Name</label>
+                    <input type="text" class="form-control" [(ngModel)]="editingClass.name" name="clsName" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold">Section</label>
+                    <input type="text" class="form-control" [(ngModel)]="editingClass.section" name="clsSec" required />
+                  </div>
+                  <div class="mb-4">
+                    <label class="form-label small fw-bold">Class Teacher</label>
+                    <select class="form-select" [(ngModel)]="editingClass.classTeacherId" name="clsTeacher">
+                      <option value="">-- Unassigned / None --</option>
+                      @for (t of teachers(); track t._id) {
+                        <option [value]="t._id">{{ t.user?.name }}</option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Save Changes</button>
+                    <button type="button" class="btn btn-outline-secondary" (click)="editingClass = null">Cancel</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          }
+
+          <!-- Classroom Detail & Enrollment Manager -->
+          @if (selectedClassForDetail && !editingClass) {
+            <div class="col-12 col-lg-5">
+              <div class="card border-0 shadow-sm rounded-3 p-4 bg-white sticky-top" style="top: 20px;">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                  <div>
+                    <h5 class="fw-bold mb-0 text-dark">{{ selectedClassForDetail.name }} - {{ selectedClassForDetail.section }}</h5>
+                    <span class="fs-xs text-muted">Enrollment & Student Roster</span>
+                  </div>
+                  <button type="button" class="btn-close" (click)="selectedClassForDetail = null"></button>
+                </div>
+
+                <!-- Add Student Dropdown -->
+                <div class="p-3 bg-light rounded-3 mb-4">
+                  <label class="form-label small fw-bold mb-1.5"><i class="bi bi-person-plus-fill text-success"></i> Enroll Student</label>
+                  <div class="d-flex gap-2">
+                    <select class="form-select bg-white" [(ngModel)]="studentIdToAdd">
+                      <option value="">-- Select Student --</option>
+                      @for (s of students(); track s._id) {
+                        <!-- Only display students not already in this class -->
+                        @if (s.class?._id !== selectedClassForDetail._id) {
+                          <option [value]="s._id">
+                            {{ s.user?.name }} ({{ s.rollNumber }}) 
+                            {{ s.class ? ' - ' + s.class.name + ' ' + s.class.section : '' }}
+                          </option>
+                        }
+                      }
+                    </select>
+                    <button (click)="addStudentToClass()" class="btn btn-success px-3.5" [disabled]="!studentIdToAdd">Add</button>
+                  </div>
+                </div>
+
+                <!-- Enrolled Roster -->
+                <h6 class="fw-bold mb-2 text-dark">Roster ({{ selectedClassForDetail.students?.length || 0 }})</h6>
+                <div class="roster-list overflow-auto" style="max-height: 300px;">
+                  @for (stud of selectedClassForDetail.students; track stud._id) {
+                    <div class="d-flex align-items-center justify-content-between p-2.5 mb-2 rounded bg-light border border-light-subtle">
+                      <div>
+                        <strong class="text-dark small d-block">{{ stud.user?.name }}</strong>
+                        <code class="fs-xs text-muted">Roll No: {{ stud.rollNumber }}</code>
+                      </div>
+                      <button (click)="removeStudentFromClass(stud._id)" class="btn btn-sm btn-outline-danger py-1 px-2 border-0" title="Remove from class">
+                        <i class="bi bi-person-dash-fill"></i>
+                      </button>
+                    </div>
+                  } @empty {
+                    <div class="text-center py-4 text-muted bg-light rounded small">No students enrolled in this class yet.</div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+        </div>
+
+      </div>
+    }
+
+    <!-- 5. REGISTER NEW PROFILE VIEW -->
+    @if (activeTab() === 'register') {
+      <div class="fade-in animate">
+        
+        <div class="row justify-content-center">
+          <div class="col-12 col-lg-8 col-xl-7">
+            <div class="card border-0 shadow-sm rounded-3 p-4 p-sm-5 bg-white">
+              <div class="d-flex align-items-center gap-2 mb-4 pb-2.5 border-bottom">
+                <i class="bi bi-person-plus-fill text-primary fs-3"></i>
+                <h4 class="fw-bold mb-0 text-dark">Register Student or Faculty Profile</h4>
+              </div>
+
+              <form (ngSubmit)="registerUser()" novalidate>
+                
+                <!-- Account Role Selection -->
+                <div class="mb-4">
+                  <label class="form-label small fw-bold">Select Profile Role</label>
+                  <div class="d-flex gap-3">
+                    <div class="form-check border p-2.5 px-4 rounded flex-grow-1 cursor-pointer" [class.bg-light-blue]="regRole === 'student'">
+                      <input class="form-check-input" type="radio" id="roleStudent" name="regRole" value="student" [(ngModel)]="regRole" />
+                      <label class="form-check-label fw-semibold cursor-pointer w-100" for="roleStudent">
+                        <i class="bi bi-mortarboard-fill text-primary me-1.5"></i> Student
+                      </label>
+                    </div>
+                    <div class="form-check border p-2.5 px-4 rounded flex-grow-1 cursor-pointer" [class.bg-light-blue]="regRole === 'teacher'">
+                      <input class="form-check-input" type="radio" id="roleTeacher" name="regRole" value="teacher" [(ngModel)]="regRole" />
+                      <label class="form-check-label fw-semibold cursor-pointer w-100" for="roleTeacher">
+                        <i class="bi bi-person-badge-fill text-success me-1.5"></i> Faculty / Teacher
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Core Details Grid -->
+                <div class="row g-3 mb-4">
+                  <div class="col-12 col-sm-6">
+                    <label class="form-label small fw-bold">Full Name</label>
+                    <input type="text" class="form-control" placeholder="E.g., John Doe" [(ngModel)]="regName" name="rName" required />
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <label class="form-label small fw-bold">Email Address</label>
+                    <input type="email" class="form-control" placeholder="john@school.com" [(ngModel)]="regEmail" name="rEmail" required />
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <label class="form-label small fw-bold">Password</label>
+                    <input type="password" class="form-control" placeholder="Min. 6 characters" [(ngModel)]="regPassword" name="rPassword" required />
+                  </div>
+
+                  <!-- Conditionally Rendered Student Inputs -->
+                  @if (regRole === 'student') {
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label small fw-bold">Roll Number (Optional)</label>
+                      <input type="text" class="form-control" placeholder="Auto-generated if left blank" [(ngModel)]="regRollNumber" name="rRoll" />
+                    </div>
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label small fw-bold">Gender</label>
+                      <select class="form-select" [(ngModel)]="regGender" name="rGender">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label small fw-bold">Date of Birth</label>
+                      <input type="date" class="form-control" [(ngModel)]="regDob" name="rDob" />
+                    </div>
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label small fw-bold">Guardian Full Name</label>
+                      <input type="text" class="form-control" placeholder="Parent or Guardian's name" [(ngModel)]="regGuardianName" name="rGName" />
+                    </div>
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label small fw-bold">Guardian Contact Number</label>
+                      <input type="text" class="form-control" placeholder="Parent or Guardian's phone" [(ngModel)]="regGuardianPhone" name="rGPhone" />
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label small fw-bold">Permanent Address</label>
+                      <textarea class="form-control" rows="2.5" placeholder="Permanent residence address details..." [(ngModel)]="regAddress" name="rAddress"></textarea>
+                    </div>
+                  }
+
+                  <!-- Conditionally Rendered Teacher Inputs -->
+                  @if (regRole === 'teacher') {
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label small fw-bold">Employee ID (Optional)</label>
+                      <input type="text" class="form-control" placeholder="Auto-generated if left blank" [(ngModel)]="regEmployeeId" name="rEmpId" />
+                    </div>
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label small fw-bold">Contact Phone</label>
+                      <input type="text" class="form-control" placeholder="Faculty contact phone" [(ngModel)]="regPhone" name="rPhone" />
+                    </div>
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label small fw-bold">Specializations (comma separated)</label>
+                      <input type="text" class="form-control" placeholder="E.g., Mathematics, Algebra, Calculus" [(ngModel)]="regSpecialization" name="rSpec" />
+                    </div>
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label small fw-bold">Starting Salary ($ / Month)</label>
+                      <input type="number" class="form-control" placeholder="5000" [(ngModel)]="regSalary" name="rSalary" />
+                    </div>
+                  }
+
+                </div>
+
+                <!-- Action Button -->
+                <button type="submit" class="btn btn-primary py-2.5 px-4 w-100 rounded fw-bold text-white shadow-sm mt-2">
+                  <i class="bi bi-check-circle-fill me-1.5"></i> Create Profile & User Account
+                </button>
+
+              </form>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    }
+
+  </main>
 </div>
-<hr>
