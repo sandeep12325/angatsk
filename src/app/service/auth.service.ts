@@ -1,6 +1,7 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { environment } from '../environment';
 
 export interface UserSession {
   _id: string;
@@ -14,7 +15,7 @@ export interface UserSession {
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = 'http://localhost:5000/api/auth';
+  private apiUrl = `${environment.apiUrl}/auth`;
   
   // Writable Signal for keeping track of the current authenticated user session
   currentUser = signal<UserSession | null>(null);
