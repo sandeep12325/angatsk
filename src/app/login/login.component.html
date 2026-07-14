@@ -1,4 +1,24 @@
-<div class="login-wrapper d-flex align-items-center justify-content-center min-vh-100 bg-light-gradient">
+<div class="login-wrapper d-flex align-items-center justify-content-center min-vh-100 bg-light-gradient position-relative">
+  <!-- Floating Language Switcher -->
+  <div class="position-absolute top-0 end-0 p-3 d-flex gap-2">
+    <button 
+      type="button"
+      (click)="switchLanguage('en')" 
+      [class.active]="currentLang === 'en'"
+      class="lang-btn btn d-flex align-items-center gap-1 shadow-sm"
+    >
+      🇬🇧 EN
+    </button>
+    <button 
+      type="button"
+      (click)="switchLanguage('hn')" 
+      [class.active]="currentLang === 'hn'"
+      class="lang-btn btn d-flex align-items-center gap-1 shadow-sm"
+    >
+      🇮🇳 HN
+    </button>
+  </div>
+
   <div class="container">
     <div class="row justify-content-center">
       <div class="col-12 col-sm-10 col-md-8 col-lg-5">
@@ -8,14 +28,14 @@
           <div class="brand-icon-box mb-3 d-inline-flex align-items-center justify-content-center shadow-lg">
             <i class="bi bi-mortarboard-fill text-white fs-1"></i>
           </div>
-          <h2 class="fw-extrabold text-dark tracking-tight">School Management Portal</h2>
-          <p class="text-muted">Enter credentials to manage students, teachers & classes</p>
+          <h2 class="fw-extrabold text-dark tracking-tight">{{ 'BRAND.TITLE' | translate }}</h2>
+          <p class="text-muted">{{ 'BRAND.DESC' | translate }}</p>
         </div>
 
         <!-- Login Card -->
         <div class="card border-0 shadow-xl rounded-4 overflow-hidden">
           <div class="card-body p-4 p-sm-5 bg-white">
-            <h4 class="fw-bold mb-4 text-center text-dark">Sign In</h4>
+            <h4 class="fw-bold mb-4 text-center text-dark">{{ 'LOGIN.CARD_TITLE' | translate }}</h4>
             
             @if (errorMessage) {
               <div class="alert alert-danger d-flex align-items-center gap-2 border-0 shadow-sm mb-4 rounded-3" role="alert">
@@ -28,7 +48,7 @@
               
               <!-- Email Input -->
               <div class="mb-4">
-                <label for="email" class="form-label text-muted small fw-bold uppercase">Email Address</label>
+                <label for="email" class="form-label text-muted small fw-bold uppercase">{{ 'LOGIN.EMAIL_LABEL' | translate }}</label>
                 <div class="input-group">
                   <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-envelope-fill"></i></span>
                   <input
@@ -37,14 +57,14 @@
                     formControlName="email"
                     class="form-control bg-light border-0 py-2.5 px-3"
                     [class.is-invalid]="submitted && loginForm.get('email')?.invalid"
-                    placeholder="name@school.com"
+                    [placeholder]="'LOGIN.EMAIL_PLACEHOLDER' | translate"
                   />
                   @if (submitted && loginForm.get('email')?.invalid) {
                     <div class="invalid-feedback">
                       @if (loginForm.get('email')?.errors?.['required']) {
-                        Email is required
+                        {{ 'LOGIN.EMAIL_REQUIRED' | translate }}
                       } @else if (loginForm.get('email')?.errors?.['email']) {
-                        Please enter a valid email address
+                        {{ 'LOGIN.EMAIL_INVALID' | translate }}
                       }
                     </div>
                   }
@@ -53,7 +73,7 @@
 
               <!-- Password Input -->
               <div class="mb-4">
-                <label for="password" class="form-label text-muted small fw-bold uppercase">Password</label>
+                <label for="password" class="form-label text-muted small fw-bold uppercase">{{ 'LOGIN.PASSWORD_LABEL' | translate }}</label>
                 <div class="input-group">
                   <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-lock-fill"></i></span>
                   <input
@@ -62,14 +82,14 @@
                     formControlName="password"
                     class="form-control bg-light border-0 py-2.5 px-3"
                     [class.is-invalid]="submitted && loginForm.get('password')?.invalid"
-                    placeholder="••••••••"
+                    [placeholder]="'LOGIN.PASSWORD_PLACEHOLDER' | translate"
                   />
                   @if (submitted && loginForm.get('password')?.invalid) {
                     <div class="invalid-feedback">
                       @if (loginForm.get('password')?.errors?.['required']) {
-                        Password is required
+                        {{ 'LOGIN.PASSWORD_REQUIRED' | translate }}
                       } @else if (loginForm.get('password')?.errors?.['minlength']) {
-                        Password must be at least 6 characters long
+                        {{ 'LOGIN.PASSWORD_MIN_LENGTH' | translate }}
                       }
                     </div>
                   }
@@ -80,7 +100,7 @@
               <div class="d-flex justify-content-between align-items-center mb-4">
                 <div class="form-check">
                   <input type="checkbox" id="rememberMe" class="form-check-input text-primary" />
-                  <label for="rememberMe" class="form-check-label text-muted small">Remember me</label>
+                  <label for="rememberMe" class="form-check-label text-muted small">{{ 'LOGIN.REMEMBER_ME' | translate }}</label>
                 </div>
               </div>
 
@@ -92,10 +112,10 @@
               >
                 @if (isLoading) {
                   <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                  <span>Signing In...</span>
+                  <span>{{ 'LOGIN.SIGNING_IN' | translate }}</span>
                 } @else {
                   <i class="bi bi-box-arrow-in-right"></i>
-                  <span>Sign In</span>
+                  <span>{{ 'LOGIN.SIGN_IN' | translate }}</span>
                 }
               </button>
 
@@ -106,9 +126,9 @@
         <!-- Footer Help -->
         <div class="text-center mt-4">
           <p class="text-muted small">
-            Demo accounts: Use register tab inside system to set up your profiles.<br>
+            {{ 'LOGIN.DEMO_ACCOUNTS_HELP' | translate }}<br>
             <a routerLink="/captcha-login" class="fw-semibold text-primary text-decoration-none small mt-2 d-inline-flex align-items-center gap-1">
-              <i class="bi bi-shield-check"></i> Try CAPTCHA Login Demo
+              <i class="bi bi-shield-check"></i> {{ 'LOGIN.TRY_CAPTCHA' | translate }}
             </a>
           </p>
         </div>

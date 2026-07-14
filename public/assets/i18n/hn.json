@@ -1,0 +1,22 @@
+{
+  "BRAND": {
+    "TITLE": "स्कूल प्रबंधन पोर्टल",
+    "DESC": "छात्रों, शिक्षकों और कक्षाओं के प्रबंधन के लिए क्रेडेंशियल दर्ज करें"
+  },
+  "LOGIN": {
+    "CARD_TITLE": "साइन इन करें",
+    "EMAIL_LABEL": "ईमेल पता",
+    "EMAIL_PLACEHOLDER": "name@school.com",
+    "EMAIL_REQUIRED": "ईमेल आवश्यक है",
+    "EMAIL_INVALID": "कृपया एक मान्य ईमेल पता दर्ज करें",
+    "PASSWORD_LABEL": "पासवर्ड",
+    "PASSWORD_PLACEHOLDER": "••••••••",
+    "PASSWORD_REQUIRED": "पासवर्ड आवश्यक है",
+    "PASSWORD_MIN_LENGTH": "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए",
+    "REMEMBER_ME": "मुझे याद रखें",
+    "SIGNING_IN": "साइन इन हो रहा है...",
+    "SIGN_IN": "साइन इन करें",
+    "DEMO_ACCOUNTS_HELP": "डेमो खाते: अपनी प्रोफ़ाइल सेट करने के लिए सिस्टम के अंदर रजिस्टर टैब का उपयोग करें।",
+    "TRY_CAPTCHA": "कैप्चा लॉगिन डेमो आज़माएं"
+  }
+}

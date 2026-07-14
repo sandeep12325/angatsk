@@ -1,20 +1,21 @@
-import { Component, OnInit, AfterViewInit, inject, NgZone } from '@angular/core';
+import { Component, OnInit, inject, NgZone } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../service/auth.service';
+import { RecaptchaModule } from "ng-recaptcha";
 
-// Declare the global grecaptcha object provided by the reCAPTCHA script
+// Declare the global grecaptcha object provided by the reCAPTCHA v3 script
 declare const grecaptcha: any;
 
 @Component({
   selector: 'app-captcha-login',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, RouterLink],
+  imports: [ReactiveFormsModule, CommonModule, RouterLink,RecaptchaModule],
   templateUrl: './captcha-login.component.html',
   styleUrl: './captcha-login.component.scss'
 })
-export class CaptchaLoginComponent implements OnInit, AfterViewInit {
+export class CaptchaLoginComponent implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -25,10 +26,11 @@ export class CaptchaLoginComponent implements OnInit, AfterViewInit {
   isLoading = false;
   errorMessage = '';
   captchaResolved = false;
-  private recaptchaWidgetId: number | null = null;
+  captchaToken = '';
+  captchaScore: number | null = null;
 
-  // Google reCAPTCHA v2 test site key (always passes — for demo only)
-  readonly RECAPTCHA_SITE_KEY = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI';
+  // Google reCAPTCHA v3 site key
+  readonly RECAPTCHA_SITE_KEY = '6Lc7l08tAAAAAGz-wp4Qy2nk3tEWexS2ly6g9Fba';
 
   // Static demo credentials
   readonly demoEmail = 'admin@demo.com';
@@ -41,60 +43,29 @@ export class CaptchaLoginComponent implements OnInit, AfterViewInit {
     });
   }
 
-  ngAfterViewInit(): void {
-    this.renderRecaptcha();
-  }
-
   /**
-   * Renders the reCAPTCHA v2 widget inside the designated container div.
-   * Retries if the grecaptcha API hasn't loaded yet (async script).
+   * Executes reCAPTCHA v3 invisibly and returns a promise with the token.
+   * reCAPTCHA v3 runs in the background — no checkbox or user interaction needed.
    */
-  private renderRecaptcha(): void {
-    if (typeof grecaptcha !== 'undefined' && grecaptcha.render) {
-      try {
-        this.recaptchaWidgetId = grecaptcha.render('recaptcha-container', {
-          sitekey: this.RECAPTCHA_SITE_KEY,
-          callback: (response: string) => {
-            this.ngZone.run(() => {
-              this.captchaResolved = true;
-              this.errorMessage = '';
+  private executeRecaptcha(): Promise<string> {
+    return new Promise((resolve, reject) => {
+      if (typeof grecaptcha !== 'undefined') {
+        grecaptcha.ready(() => {
+          grecaptcha.execute(this.RECAPTCHA_SITE_KEY, { action: 'login' })
+            .then((token: string) => {
+              resolve(token);
+            })
+            .catch((error: any) => {
+              reject(error);
             });
-          },
-          'expired-callback': () => {
-            this.ngZone.run(() => {
-              this.captchaResolved = false;
-            });
-          },
-          'error-callback': () => {
-            this.ngZone.run(() => {
-              this.captchaResolved = false;
-              this.errorMessage = 'reCAPTCHA encountered an error. Please try again.';
-            });
-          },
-          theme: 'light',
-          size: 'normal'
         });
-      } catch (e) {
-        // Widget may already be rendered — safe to ignore
-        console.warn('reCAPTCHA render warning:', e);
+      } else {
+        reject(new Error('reCAPTCHA script not loaded'));
       }
-    } else {
-      // Script not loaded yet, retry after a short delay
-      setTimeout(() => this.renderRecaptcha(), 300);
-    }
+    });
   }
 
-  /**
-   * Resets the reCAPTCHA widget for a fresh attempt.
-   */
-  resetRecaptcha(): void {
-    if (typeof grecaptcha !== 'undefined' && this.recaptchaWidgetId !== null) {
-      grecaptcha.reset(this.recaptchaWidgetId);
-      this.captchaResolved = false;
-    }
-  }
-
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     this.submitted = true;
     this.errorMessage = '';
 
@@ -102,41 +73,41 @@ export class CaptchaLoginComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    // 1. Validate reCAPTCHA
-    if (!this.captchaResolved) {
-      this.errorMessage = 'Please complete the reCAPTCHA verification.';
+    this.isLoading = true;
+
+    // 1. Execute reCAPTCHA v3 verification
+    try {
+      const token = await this.executeRecaptcha();
+      this.captchaToken = token;
+      this.captchaResolved = true;
+
+      // In production, you'd send this token to your backend to verify with the secret key.
+      // For this demo, we just check that we got a token back.
+      console.log('reCAPTCHA v3 token received:', token);
+    } catch (error) {
+      this.ngZone.run(() => {
+        this.isLoading = false;
+        this.errorMessage = 'reCAPTCHA verification failed. Please refresh and try again.';
+        this.captchaResolved = false;
+      });
       return;
     }
 
     const { email, password } = this.loginForm.value;
 
-    // 2. Validate Static Demo Credentials
-    if (email === this.demoEmail && password === this.demoPassword) {
-      this.isLoading = true;
-      setTimeout(() => {
-        const mockSession = {
-          _id: 'demo_user_id',
-          name: 'Demo Administrator',
-          email: this.demoEmail,
-          role: 'admin' as const,
-          token: 'demo-jwt-token-string-987654321'
-        };
+  
+  }
 
-        // Save session locally
-        localStorage.setItem('school_mgmt_token', mockSession.token);
-        localStorage.setItem('school_mgmt_user', JSON.stringify(mockSession));
-        
-        // Update auth service state
-        this.authService.currentUser.set(mockSession);
+    siteKey = '6Lccrk8tAAAAANEeI_E3lMQK6mRB0C0dtrn7qVZ2';
 
-        this.isLoading = false;
-        // Redirect to dashboard
-        this.router.navigate(['/dashboard']);
-      }, 1000);
-    } else {
-      this.errorMessage = 'Invalid email or password. Please use the static demo credentials.';
-      // Reset captcha for security
-      this.resetRecaptcha();
+  // captchaToken: string = '';
+
+  resolved(token: string | null) {
+
+    console.log(token);
+
+    if (token) {
+      this.captchaToken = token;
     }
   }
 }
