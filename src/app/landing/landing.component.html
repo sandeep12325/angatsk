@@ -15,7 +15,10 @@
         <a href="#contact" class="text-secondary text-decoration-none fw-semibold fs-sm hover-primary">Contact</a>
       </div>
 
-      <div>
+      <div class="d-flex align-items-center gap-2">
+        <a routerLink="/captcha-login" class="btn btn-outline-secondary px-3 py-2 fw-semibold rounded-pill shadow-sm fs-xs border border-secondary border-opacity-25 hover-primary text-decoration-none d-none d-sm-inline-block">
+          <i class="bi bi-shield-check me-1"></i> CAPTCHA Demo
+        </a>
         <button (click)="navigateToPortal()" class="btn btn-primary-gradient px-4 py-2 text-white fw-bold rounded-pill shadow-sm border-0">
           @if (isLoggedIn()) {
             <span>Go to Dashboard</span> <i class="bi bi-arrow-right-short"></i>

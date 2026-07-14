@@ -1,0 +1,119 @@
+.bg-premium-gradient {
+  background: radial-gradient(circle at 50% 50%, #1e1b4b 0%, #0f172a 100%);
+}
+
+.main-card-box {
+  min-height: 580px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bg-glass-dark {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(12px);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+
+  @media (max-width: 991.98px) {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+}
+
+.text-light-muted {
+  color: rgba(241, 245, 249, 0.7);
+}
+
+.text-warning-light {
+  color: #fef08a;
+}
+
+.brand-icon-box {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+}
+
+.btn-primary-gradient {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  border: none;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+}
+
+.form-control {
+  font-size: 0.9rem;
+  border: 1px solid #e2e8f0;
+  transition: all 0.2s ease-in-out;
+
+  &:focus {
+    background-color: #ffffff;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  }
+}
+
+.input-group-text {
+  border: 1px solid #e2e8f0;
+}
+
+.input-group:focus-within {
+  .input-group-text {
+    border-color: #6366f1;
+    color: #6366f1 !important;
+  }
+}
+
+.border-light-dark {
+  border: 1px solid #e2e8f0;
+}
+
+// reCAPTCHA wrapper styling
+.recaptcha-wrapper {
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+
+  // Ensure the reCAPTCHA widget scales nicely on smaller screens
+  #recaptcha-container {
+    transform-origin: center center;
+
+    @media (max-width: 400px) {
+      transform: scale(0.85);
+    }
+  }
+}
+
+.feature-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+  font-size: 1.1rem;
+}
+
+.hover-primary {
+  transition: color 0.2s ease;
+  &:hover {
+    color: #4f46e5 !important;
+  }
+}

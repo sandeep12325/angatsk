@@ -1,0 +1,178 @@
+<div class="login-wrapper d-flex align-items-center justify-content-center min-vh-100 bg-premium-gradient py-5">
+  <div class="container">
+    <div class="row justify-content-center align-items-stretch g-0 rounded-4 overflow-hidden shadow-2xl main-card-box">
+      
+      <!-- Left Column: Educational Text Panel (Glassmorphic design) -->
+      <div class="col-12 col-lg-6 bg-glass-dark text-white p-5 d-flex flex-column justify-content-between relative">
+        <div class="info-content-top">
+          <div class="d-flex align-items-center gap-2 mb-4">
+            <i class="bi bi-shield-lock-fill text-warning fs-1"></i>
+            <h3 class="fw-extrabold tracking-tight mb-0">Security Demo</h3>
+          </div>
+          
+          <h4 class="fw-bold text-warning mb-3">Google reCAPTCHA v2 Integration</h4>
+          <p class="text-light-muted mb-4 fs-6 lh-base">
+            Google reCAPTCHA v2 provides a reliable "I'm not a robot" checkbox that protects your site from spam and abuse. It uses advanced risk analysis to tell humans and bots apart — no more typing distorted text!
+          </p>
+
+          <div class="demo-features mb-4">
+            <h6 class="text-uppercase tracking-wider fw-bold text-warning-light small mb-3">Demo Implementation Highlights:</h6>
+            
+            <div class="feature-item d-flex gap-3 mb-3">
+              <div class="feature-icon"><i class="bi bi-google text-warning"></i></div>
+              <div>
+                <strong class="d-block text-white">Google reCAPTCHA v2 Checkbox</strong>
+                <span class="text-light-muted small">Uses Google's official reCAPTCHA v2 widget with the "I'm not a robot" checkbox for human verification.</span>
+              </div>
+            </div>
+
+            <div class="feature-item d-flex gap-3 mb-3">
+              <div class="feature-icon"><i class="bi bi-key text-warning"></i></div>
+              <div>
+                <strong class="d-block text-white">Test Site Key (Demo Mode)</strong>
+                <span class="text-light-muted small">Uses Google's official test key that always passes validation — perfect for development and demonstration.</span>
+              </div>
+            </div>
+
+            <div class="feature-item d-flex gap-3">
+              <div class="feature-icon"><i class="bi bi-arrow-repeat text-warning"></i></div>
+              <div>
+                <strong class="d-block text-white">Auto Reset on Failure</strong>
+                <span class="text-light-muted small">Automatically resets the reCAPTCHA widget on failed login attempts for a seamless retry experience.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Static Credentials Box -->
+        <div class="credentials-box p-4 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-15 mt-4">
+          <h6 class="fw-bold text-warning mb-2"><i class="bi bi-key-fill me-1.5"></i> Static Demo Credentials</h6>
+          <div class="d-flex justify-content-between mb-1.5 small">
+            <span class="text-light-muted">Email:</span>
+            <code class="text-white fw-bold">admin&#64;demo.com</code>
+          </div>
+          <div class="d-flex justify-content-between small">
+            <span class="text-light-muted">Password:</span>
+            <code class="text-white fw-bold">password123</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Login Form & reCAPTCHA Panel -->
+      <div class="col-12 col-lg-6 bg-white p-5 d-flex flex-column justify-content-center">
+        <div class="text-center mb-4">
+          <div class="brand-icon-box mb-3 d-inline-flex align-items-center justify-content-center shadow-md">
+            <i class="bi bi-mortarboard-fill text-white fs-2"></i>
+          </div>
+          <h3 class="fw-extrabold text-dark tracking-tight">Sign In</h3>
+          <p class="text-muted small">Complete the form and reCAPTCHA below to proceed.</p>
+        </div>
+
+        @if (errorMessage) {
+          <div class="alert alert-danger d-flex align-items-center gap-2 border-0 shadow-sm mb-4 rounded-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"></i>
+            <div class="small">{{ errorMessage }}</div>
+          </div>
+        }
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+          <!-- Email Input -->
+          <div class="mb-3.5">
+            <label for="email" class="form-label text-muted small fw-bold text-uppercase">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-envelope-fill"></i></span>
+              <input
+                type="email"
+                id="email"
+                formControlName="email"
+                class="form-control bg-light border-0 py-2.5 px-3 fs-sm"
+                [class.is-invalid]="submitted && loginForm.get('email')?.invalid"
+                placeholder="admin&#64;demo.com"
+              />
+              @if (submitted && loginForm.get('email')?.invalid) {
+                <div class="invalid-feedback">
+                  @if (loginForm.get('email')?.errors?.['required']) {
+                    Email is required
+                  } @else if (loginForm.get('email')?.errors?.['email']) {
+                    Enter a valid email address
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Password Input -->
+          <div class="mb-4">
+            <label for="password" class="form-label text-muted small fw-bold text-uppercase">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-lock-fill"></i></span>
+              <input
+                type="password"
+                id="password"
+                formControlName="password"
+                class="form-control bg-light border-0 py-2.5 px-3 fs-sm"
+                [class.is-invalid]="submitted && loginForm.get('password')?.invalid"
+                placeholder="password123"
+              />
+              @if (submitted && loginForm.get('password')?.invalid) {
+                <div class="invalid-feedback">
+                  @if (loginForm.get('password')?.errors?.['required']) {
+                    Password is required
+                  } @else if (loginForm.get('password')?.errors?.['minlength']) {
+                    Password must be at least 6 characters
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Google reCAPTCHA v2 Section -->
+          <div class="mb-4 p-3 bg-light rounded-3 border border-light-dark">
+            <label class="form-label text-muted small fw-bold text-uppercase d-block mb-2">
+              <i class="bi bi-shield-check me-1"></i>Security Verification
+            </label>
+            
+            <div class="recaptcha-wrapper d-flex justify-content-center">
+              <div id="recaptcha-container"></div>
+            </div>
+
+            @if (submitted && !captchaResolved) {
+              <div class="text-danger small mt-2 text-center">
+                <i class="bi bi-exclamation-circle me-1"></i>Please complete the reCAPTCHA verification.
+              </div>
+            }
+
+            @if (captchaResolved) {
+              <div class="text-success small mt-2 text-center d-flex align-items-center justify-content-center gap-1">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Verification successful!</span>
+              </div>
+            }
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            class="btn btn-primary-gradient w-100 py-3 rounded-3 text-white fw-bold shadow-md d-flex align-items-center justify-content-center gap-2"
+            [disabled]="isLoading"
+          >
+            @if (isLoading) {
+              <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <span>Authenticating...</span>
+            } @else {
+              <i class="bi bi-box-arrow-in-right"></i>
+              <span>Verify & Sign In</span>
+            }
+          </button>
+        </form>
+
+        <div class="text-center mt-4">
+          <a routerLink="/" class="text-decoration-none text-muted small hover-primary d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i> Back to Main Site
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
