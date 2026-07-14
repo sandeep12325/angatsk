@@ -1,20 +1,13 @@
-<div class="login-wrapper d-flex align-items-center justify-content-center min-vh-100 bg-light-gradient position-relative">
+<div
+  class="login-wrapper d-flex align-items-center justify-content-center min-vh-100 bg-light-gradient position-relative">
   <!-- Floating Language Switcher -->
   <div class="position-absolute top-0 end-0 p-3 d-flex gap-2">
-    <button 
-      type="button"
-      (click)="switchLanguage('en')" 
-      [class.active]="currentLang === 'en'"
-      class="lang-btn btn d-flex align-items-center gap-1 shadow-sm"
-    >
+    <button type="button" (click)="switchLanguage('en')" [class.active]="currentLang === 'en'"
+      class="lang-btn btn d-flex align-items-center gap-1 shadow-sm">
       🇬🇧 EN
     </button>
-    <button 
-      type="button"
-      (click)="switchLanguage('hn')" 
-      [class.active]="currentLang === 'hn'"
-      class="lang-btn btn d-flex align-items-center gap-1 shadow-sm"
-    >
+    <button type="button" (click)="switchLanguage('hn')" [class.active]="currentLang === 'hn'"
+      class="lang-btn btn d-flex align-items-center gap-1 shadow-sm">
       🇮🇳 HN
     </button>
   </div>
@@ -22,7 +15,7 @@
   <div class="container">
     <div class="row justify-content-center">
       <div class="col-12 col-sm-10 col-md-8 col-lg-5">
-        
+
         <!-- Header Branding -->
         <div class="text-center mb-4">
           <div class="brand-icon-box mb-3 d-inline-flex align-items-center justify-content-center shadow-lg">
@@ -36,62 +29,57 @@
         <div class="card border-0 shadow-xl rounded-4 overflow-hidden">
           <div class="card-body p-4 p-sm-5 bg-white">
             <h4 class="fw-bold mb-4 text-center text-dark">{{ 'LOGIN.CARD_TITLE' | translate }}</h4>
-            
+
             @if (errorMessage) {
-              <div class="alert alert-danger d-flex align-items-center gap-2 border-0 shadow-sm mb-4 rounded-3" role="alert">
-                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-                <div>{{ errorMessage }}</div>
-              </div>
+            <div class="alert alert-danger d-flex align-items-center gap-2 border-0 shadow-sm mb-4 rounded-3"
+              role="alert">
+              <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+              <div>{{ errorMessage }}</div>
+            </div>
             }
 
             <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
-              
+
               <!-- Email Input -->
               <div class="mb-4">
-                <label for="email" class="form-label text-muted small fw-bold uppercase">{{ 'LOGIN.EMAIL_LABEL' | translate }}</label>
+                <label for="email" class="form-label text-muted small fw-bold uppercase">{{ 'LOGIN.EMAIL_LABEL' |
+                  translate }}</label>
                 <div class="input-group">
                   <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-envelope-fill"></i></span>
-                  <input
-                    type="email"
-                    id="email"
-                    formControlName="email"
+                  <input type="email" id="email" formControlName="email"
                     class="form-control bg-light border-0 py-2.5 px-3"
                     [class.is-invalid]="submitted && loginForm.get('email')?.invalid"
-                    [placeholder]="'LOGIN.EMAIL_PLACEHOLDER' | translate"
-                  />
+                    [placeholder]="'LOGIN.EMAIL_PLACEHOLDER' | translate" />
                   @if (submitted && loginForm.get('email')?.invalid) {
-                    <div class="invalid-feedback">
-                      @if (loginForm.get('email')?.errors?.['required']) {
-                        {{ 'LOGIN.EMAIL_REQUIRED' | translate }}
-                      } @else if (loginForm.get('email')?.errors?.['email']) {
-                        {{ 'LOGIN.EMAIL_INVALID' | translate }}
-                      }
-                    </div>
+                  <div class="invalid-feedback">
+                    @if (loginForm.get('email')?.errors?.['required']) {
+                    {{ 'LOGIN.EMAIL_REQUIRED' | translate }}
+                    } @else if (loginForm.get('email')?.errors?.['email']) {
+                    {{ 'LOGIN.EMAIL_INVALID' | translate }}
+                    }
+                  </div>
                   }
                 </div>
               </div>
 
               <!-- Password Input -->
               <div class="mb-4">
-                <label for="password" class="form-label text-muted small fw-bold uppercase">{{ 'LOGIN.PASSWORD_LABEL' | translate }}</label>
+                <label for="password" class="form-label text-muted small fw-bold uppercase">{{ 'LOGIN.PASSWORD_LABEL' |
+                  translate }}</label>
                 <div class="input-group">
                   <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-lock-fill"></i></span>
-                  <input
-                    type="password"
-                    id="password"
-                    formControlName="password"
+                  <input type="password" id="password" formControlName="password"
                     class="form-control bg-light border-0 py-2.5 px-3"
                     [class.is-invalid]="submitted && loginForm.get('password')?.invalid"
-                    [placeholder]="'LOGIN.PASSWORD_PLACEHOLDER' | translate"
-                  />
+                    [placeholder]="'LOGIN.PASSWORD_PLACEHOLDER' | translate" />
                   @if (submitted && loginForm.get('password')?.invalid) {
-                    <div class="invalid-feedback">
-                      @if (loginForm.get('password')?.errors?.['required']) {
-                        {{ 'LOGIN.PASSWORD_REQUIRED' | translate }}
-                      } @else if (loginForm.get('password')?.errors?.['minlength']) {
-                        {{ 'LOGIN.PASSWORD_MIN_LENGTH' | translate }}
-                      }
-                    </div>
+                  <div class="invalid-feedback">
+                    @if (loginForm.get('password')?.errors?.['required']) {
+                    {{ 'LOGIN.PASSWORD_REQUIRED' | translate }}
+                    } @else if (loginForm.get('password')?.errors?.['minlength']) {
+                    {{ 'LOGIN.PASSWORD_MIN_LENGTH' | translate }}
+                    }
+                  </div>
                   }
                 </div>
               </div>
@@ -100,22 +88,21 @@
               <div class="d-flex justify-content-between align-items-center mb-4">
                 <div class="form-check">
                   <input type="checkbox" id="rememberMe" class="form-check-input text-primary" />
-                  <label for="rememberMe" class="form-check-label text-muted small">{{ 'LOGIN.REMEMBER_ME' | translate }}</label>
+                  <label for="rememberMe" class="form-check-label text-muted small">{{ 'LOGIN.REMEMBER_ME' | translate
+                    }}</label>
                 </div>
               </div>
 
               <!-- Submit Button -->
-              <button
-                type="submit"
+              <button type="submit"
                 class="btn btn-primary-gradient w-100 py-3 rounded-3 text-white fw-bold shadow-md d-flex align-items-center justify-content-center gap-2"
-                [disabled]="isLoading"
-              >
+                [disabled]="isLoading">
                 @if (isLoading) {
-                  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                  <span>{{ 'LOGIN.SIGNING_IN' | translate }}</span>
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                <span>{{ 'LOGIN.SIGNING_IN' | translate }}</span>
                 } @else {
-                  <i class="bi bi-box-arrow-in-right"></i>
-                  <span>{{ 'LOGIN.SIGN_IN' | translate }}</span>
+                <i class="bi bi-box-arrow-in-right"></i>
+                <span>{{ 'LOGIN.SIGN_IN' | translate }}</span>
                 }
               </button>
 
@@ -127,7 +114,8 @@
         <div class="text-center mt-4">
           <p class="text-muted small">
             {{ 'LOGIN.DEMO_ACCOUNTS_HELP' | translate }}<br>
-            <a routerLink="/captcha-login" class="fw-semibold text-primary text-decoration-none small mt-2 d-inline-flex align-items-center gap-1">
+            <a routerLink="/captcha-login"
+              class="fw-semibold text-primary text-decoration-none small mt-2 d-inline-flex align-items-center gap-1">
               <i class="bi bi-shield-check"></i> {{ 'LOGIN.TRY_CAPTCHA' | translate }}
             </a>
           </p>
